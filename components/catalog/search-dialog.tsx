@@ -47,7 +47,7 @@ function SearchForm({ surface, onClose }: Omit<SearchDialogProps, "open">) {
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2 px-3 pt-1 pb-2 sm:p-4 sm:pb-2">
+      <div className="flex shrink-0 touch-none items-center gap-2 px-3 pt-1 pb-2 sm:p-4 sm:pb-2">
         <div className="field flex min-w-0 flex-1 items-center gap-3 rounded-full pr-1">
           <Icon className="size-5 shrink-0 text-ink-subtle" name="search" />
           <ComboboxInput

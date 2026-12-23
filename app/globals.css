@@ -444,9 +444,21 @@
     animation: fade-in var(--motion-standard) var(--ease-standard);
   }
 
+  /*
+   * Search fills exactly the part of the screen that the keyboard leaves free,
+   * so its input stays in view however iOS moves the page.
+   */
   .dialog[data-size="search"][open] {
-    height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px));
+    inset: var(--view-top) 0 auto;
+    height: var(--view-height);
     max-height: none;
+    border-radius: 0;
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    animation-name: fade-in;
+  }
+
+  .dialog[data-size="search"] .sheet-grabber {
+    display: none;
   }
 
   .sheet-grabber {
@@ -497,7 +509,7 @@
   @media (width < 40rem) {
     .action-bar {
       position: sticky;
-      bottom: calc(var(--tab-bar-height) + 1.25rem + var(--safe-bottom));
+      bottom: calc(var(--tab-bar-height) + 0.5rem + var(--safe-bottom));
       z-index: 10;
       margin-inline: -0.375rem;
       border-radius: 999px;
@@ -540,20 +552,24 @@
     }
   }
 
+  /*
+   * Attached to the bottom edge. Safari continues the color behind its own
+   * toolbar, so the page never shows between the two bars.
+   */
   .tab-bar {
     position: fixed;
-    inset: auto 0.75rem calc(0.625rem + var(--safe-bottom));
+    inset: auto 0 0;
     z-index: var(--layer-tab-bar);
-    height: var(--tab-bar-height);
-    border-radius: 999px;
+    height: calc(var(--tab-bar-height) + var(--safe-bottom));
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     background: var(--feature);
-    padding: 0.3125rem;
+    padding: 0.3125rem 0.75rem calc(0.3125rem + var(--safe-bottom));
     color: var(--feature-ink);
   }
 
-  /* Leaves room for the floating tab bar under the last element. */
+  /* Leaves room for the tab bar under the last element. */
   .app-shell {
-    padding-bottom: calc(var(--tab-bar-height) + 1.75rem + var(--safe-bottom));
+    padding-bottom: calc(var(--tab-bar-height) + 1rem + var(--safe-bottom));
   }
 
   @media (width < 64rem) and (pointer: coarse) {
@@ -600,8 +616,11 @@
     }
 
     .dialog[data-size="search"][open] {
+      inset: 0;
       width: min(44rem, calc(100vw - 3rem));
-      height: min(40rem, calc(100dvh - 4rem));
+      height: min(40rem, calc(var(--view-height) - 4rem));
+      border-radius: var(--radius-card);
+      padding-top: 0;
     }
 
     .dialog[open] {

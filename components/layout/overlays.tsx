@@ -16,6 +16,7 @@ import {
   subscribeToOverlay,
 } from "@/lib/ui/overlay";
 import { applyTheme, getThemePreference } from "@/lib/ui/theme";
+import { trackKeyboard } from "@/lib/ui/viewport";
 
 import { ThemePicker } from "./theme-picker";
 
@@ -62,27 +63,7 @@ export function Overlays() {
     return () => media.removeEventListener("change", syncTheme);
   }, []);
 
-  // iOS lays its keyboard over the page instead of making the page shorter.
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    function measure() {
-      if (!viewport) return;
-      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
-      // Pinch zoom also shrinks the viewport, and browser bars move a little.
-      const inset = viewport.scale === 1 && covered > 80 ? covered : 0;
-      document.documentElement.style.setProperty(
-        "--keyboard-inset",
-        `${Math.round(inset)}px`,
-      );
-    }
-    viewport.addEventListener("resize", measure);
-    viewport.addEventListener("scroll", measure);
-    return () => {
-      viewport.removeEventListener("resize", measure);
-      viewport.removeEventListener("scroll", measure);
-    };
-  }, []);
+  useEffect(trackKeyboard, []);
 
   return (
     <>

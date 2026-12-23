@@ -48,7 +48,16 @@ export function Dialog({
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      // The title takes the focus when nothing better is marked. The browser
+      // would pick the close button. A focus ring on a button helps nobody who
+      // uses a finger, so touch screens also start on the title.
+      const title = dialog.querySelector<HTMLElement>("[data-dialog-title]");
+      const marked = dialog.querySelector<HTMLElement>("[data-autofocus]");
+      const skipsButton =
+        marked instanceof HTMLButtonElement &&
+        window.matchMedia("(pointer: coarse)").matches;
+      const target = skipsButton ? (title ?? marked) : (marked ?? title);
+      target?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }
@@ -108,17 +117,23 @@ export function Dialog({
             </h2>
           ) : (
             <header className="flex shrink-0 items-center justify-between gap-4 pt-1 pr-3 pb-2 pl-5 sm:pt-4 sm:pr-4 sm:pl-6">
-              <h2 className="content-title" id={titleId}>
+              <h2
+                className="content-title outline-none"
+                data-dialog-title=""
+                id={titleId}
+                tabIndex={-1}
+              >
                 {title}
               </h2>
               <IconButton icon="x" label="Close" onClick={onClose} />
             </header>
           )}
+          {/* A zero flex basis would collapse the sheet in Safari. */}
           <div
             className={
               size === "search"
                 ? "flex min-h-0 flex-1 flex-col"
-                : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[calc(1rem+var(--safe-bottom))] sm:px-4 sm:pb-4"
+                : "min-h-0 flex-auto overflow-y-auto overscroll-contain px-3 pb-[calc(1rem+var(--safe-bottom))] sm:px-4 sm:pb-4"
             }
           >
             {children}

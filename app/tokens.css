@@ -93,6 +93,8 @@
   --tab-bar-height: 4rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --keyboard-inset: 0px;
+  --view-top: 0px;
+  --view-height: 100dvh;
   --canvas: #f0f0f0;
   --panel: #ffffff;
   --panel-muted: #ebebeb;
