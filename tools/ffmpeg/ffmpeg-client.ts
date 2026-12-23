@@ -1,15 +1,18 @@
 "use client";
 
-import {
-  isWasmChunkManifest,
-  joinWasmChunks,
-} from "./wasm-chunks";
+import { downloadWasm } from "./wasm-download";
 
 const coreBasePath = "/wasm/media/ffmpeg/0.12.10";
 
 export interface FfmpegEngine {
-  on: (event: "progress", callback: (event: { progress: number; time: number }) => void) => void;
-  off: (event: "progress", callback: (event: { progress: number; time: number }) => void) => void;
+  on: (
+    event: "progress",
+    callback: (event: { progress: number; time: number }) => void,
+  ) => void;
+  off: (
+    event: "progress",
+    callback: (event: { progress: number; time: number }) => void,
+  ) => void;
   writeFile: (path: string, data: Uint8Array) => Promise<boolean>;
   exec: (args: string[], timeout?: number) => Promise<number>;
   ffprobe: (args: string[], timeout?: number) => Promise<number>;
@@ -18,42 +21,51 @@ export interface FfmpegEngine {
   terminate: () => void;
 }
 
-async function fetchLocalAsset(path: string): Promise<Response> {
-  const response = await fetch(path);
-  if (!response.ok) {
-    throw new Error("The local FFmpeg runtime could not be loaded.");
-  }
-  return response;
+type DownloadListener = (percent: number) => void;
+
+const downloadListeners = new Set<DownloadListener>();
+let wasmDownload: Promise<Blob> | undefined;
+let downloadedPercent = 0;
+
+/** One download per visit. A failed one is forgotten, so a retry starts again. */
+function loadWasm(): Promise<Blob> {
+  wasmDownload ??= downloadWasm(coreBasePath, (percent) => {
+    downloadedPercent = percent;
+    downloadListeners.forEach((listener) => listener(percent));
+  }).catch((error: unknown) => {
+    wasmDownload = undefined;
+    downloadedPercent = 0;
+    throw error;
+  });
+  return wasmDownload;
 }
 
-async function createWasmUrl(): Promise<string> {
-  const manifestResponse = await fetchLocalAsset(
-    `${coreBasePath}/ffmpeg-core.manifest.json`,
-  );
-  const manifest: unknown = await manifestResponse.json();
-  if (!isWasmChunkManifest(manifest)) {
-    throw new Error("The local FFmpeg runtime manifest is invalid.");
-  }
-
-  const chunks = await Promise.all(
-    Array.from({ length: manifest.parts }, async (_, index) => {
-      const response = await fetchLocalAsset(
-        `${coreBasePath}/ffmpeg-core.wasm.${index}`,
-      );
-      return new Uint8Array(await response.arrayBuffer());
-    }),
-  );
-  return URL.createObjectURL(
-    new Blob([joinWasmChunks(chunks, manifest.byteLength)], {
-      type: "application/wasm",
-    }),
-  );
+/**
+ * Starts the download while the user is still choosing settings. Call it once
+ * a usable video is selected, never for a visit alone: the file is large.
+ */
+export function preloadFfmpeg() {
+  // The run itself reports a failure, after trying again.
+  loadWasm().catch(() => {});
 }
 
-export async function createFfmpegEngine(): Promise<FfmpegEngine> {
+export async function createFfmpegEngine(
+  onDownload?: DownloadListener,
+): Promise<FfmpegEngine> {
+  if (onDownload) {
+    downloadListeners.add(onDownload);
+    if (downloadedPercent < 100) onDownload(downloadedPercent);
+  }
+  let wasm: Blob;
+  try {
+    wasm = await loadWasm();
+  } finally {
+    if (onDownload) downloadListeners.delete(onDownload);
+  }
+
   const { FFmpeg } = await import("@ffmpeg/ffmpeg");
   const engine = new FFmpeg();
-  const wasmUrl = await createWasmUrl();
+  const wasmUrl = URL.createObjectURL(wasm);
   try {
     await engine.load({
       classWorkerURL: new URL(

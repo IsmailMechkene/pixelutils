@@ -22,8 +22,12 @@ describe("FFmpeg WASM chunks", () => {
   });
 
   it("only accepts a bounded manifest", () => {
-    expect(isWasmChunkManifest({ byteLength: 10, parts: 2 })).toBe(true);
-    expect(isWasmChunkManifest({ byteLength: 10, parts: 17 })).toBe(false);
-    expect(isWasmChunkManifest({ byteLength: 0, parts: 1 })).toBe(false);
+    const manifest = { byteLength: 10, parts: 2, compressedByteLength: 4 };
+    expect(isWasmChunkManifest(manifest)).toBe(true);
+    expect(isWasmChunkManifest({ ...manifest, parts: 17 })).toBe(false);
+    expect(isWasmChunkManifest({ ...manifest, byteLength: 0 })).toBe(false);
+    expect(
+      isWasmChunkManifest({ ...manifest, compressedByteLength: undefined }),
+    ).toBe(false);
   });
 });

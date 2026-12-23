@@ -16,6 +16,7 @@ import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
 import {
   createFfmpegEngine,
   type FfmpegEngine,
+  preloadFfmpeg,
 } from "@/tools/ffmpeg/ffmpeg-client";
 
 import {
@@ -81,6 +82,7 @@ export default function MkvToMp4Workspace() {
     setFile(nextFile);
     setMessage(error ?? "");
     setStatus(error ? "error" : "ready");
+    if (!error) preloadFfmpeg();
   }
 
   async function run(mode: ConversionMode) {
@@ -105,16 +107,24 @@ export default function MkvToMp4Workspace() {
     };
 
     setStatus("processing");
-    setMessage(
+    const startingMessage =
       mode === "copy"
-        ? "Loading the local video engine and checking stream compatibility…"
-        : "Loading the local video engine and re-encoding this video…",
-    );
+        ? "Checking whether this video can be copied without quality loss…"
+        : "Starting the local video engine…";
+    setMessage(startingMessage);
     setProgress(undefined);
     setResult(undefined);
 
     try {
-      engine = await createFfmpegEngine();
+      engine = await createFfmpegEngine((percent) => {
+        if (jobIdRef.current !== id) return;
+        setMessage(
+          percent < 100
+            ? "Downloading the video engine (10 MB, first time only)…"
+            : startingMessage,
+        );
+        setProgress(percent < 100 ? percent : undefined);
+      });
       if (jobIdRef.current !== id) return;
       engineRef.current = engine;
       await engine.writeFile(

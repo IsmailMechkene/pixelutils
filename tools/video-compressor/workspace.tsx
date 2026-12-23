@@ -17,6 +17,7 @@ import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
 import {
   createFfmpegEngine,
   type FfmpegEngine,
+  preloadFfmpeg,
 } from "@/tools/ffmpeg/ffmpeg-client";
 
 import {
@@ -57,6 +58,8 @@ function getError(error: unknown) {
     return "Your browser ran out of memory while compressing this video. Try a shorter or smaller file.";
   return "This video could not be compressed locally. Try a different valid video file or a smaller file.";
 }
+
+const startingMessage = "Starting the local video engine…";
 
 const presetOptions = [
   { value: "smaller", label: "Smaller file" },
@@ -107,6 +110,7 @@ export default function VideoCompressorWorkspace() {
     setProgress(undefined);
     setMessage(error ?? "");
     setStatus(error ? "error" : "ready");
+    if (!error) preloadFfmpeg();
   }
 
   async function compress() {
@@ -132,9 +136,17 @@ export default function VideoCompressorWorkspace() {
     setStatus("processing");
     setResult(undefined);
     setProgress(undefined);
-    setMessage("Loading the local video engine…");
+    setMessage(startingMessage);
     try {
-      engine = await createFfmpegEngine();
+      engine = await createFfmpegEngine((percent) => {
+        if (id !== jobIdRef.current) return;
+        setMessage(
+          percent < 100
+            ? "Downloading the video engine (10 MB, first time only)…"
+            : startingMessage,
+        );
+        setProgress(percent < 100 ? percent : undefined);
+      });
       if (id !== jobIdRef.current) return;
       engineRef.current = engine;
       await engine.writeFile(
