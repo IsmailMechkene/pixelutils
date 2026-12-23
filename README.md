@@ -74,7 +74,7 @@ Read [AGENTS.md](./AGENTS.md) before making product changes. It contains the pri
 
 - Tool inputs and outputs are not sent to analytics.
 - Sensitive values such as passwords, JWTs, and hash sources are not stored in local history.
-- Analytics and ads are disabled by default.
+- Cloudflare Web Analytics counts page visits when it is switched on in the Cloudflare dashboard. Ads are disabled by default.
 - Any future exception to local processing must be explicit on the relevant tool page.
 
 For the detailed policies, see [docs/product-requirements.md](./docs/product-requirements.md), [docs/seo-strategy.md](./docs/seo-strategy.md), and [DEPLOYMENT.md](./DEPLOYMENT.md).

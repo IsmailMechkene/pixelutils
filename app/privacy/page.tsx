@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           <span className="tone-muted">Your work</span> should remain yours
         </>
       }
-      updated="7 August 2026"
+      updated="23 December 2026"
     >
       <section id="plain-answer">
         <h2 className="content-title">
@@ -67,20 +67,27 @@ export default function PrivacyPage() {
 
       <section id="analytics">
         <h2 className="content-title">
-          Not enabled in the current application.
+          Page visits are counted, without cookies.
         </h2>
         <p className="mt-3">
-          No analytics provider is installed or configured. The analytics
-          interface is disabled during local development and makes no requests
-          when configuration or a provider adapter is absent. If analytics are
-          enabled later, this notice will be updated first. It may receive only
-          categorical events such as tool identifier, category, action name,
-          search surface, or related-tool navigation.
+          PixelUtils uses Cloudflare Web Analytics to see which pages people
+          visit and how fast they load. Cloudflare also hosts this site. Its
+          script sends the address of the page, the page that linked to it, your
+          browser and its version, loading times, and which part of the page was
+          slow to appear. It sets no cookies. Cloudflare&apos;s own{" "}
+          <a
+            className="underline underline-offset-4"
+            href="https://developers.cloudflare.com/web-analytics/about/"
+          >
+            description of the service
+          </a>{" "}
+          says that it does not collect or use visitors&apos; personal data.
         </p>
         <p className="mt-3">
-          Analytics must never receive search text, tool input or output,
-          uploaded files or filenames, passwords, JWTs, tokens, hashes,
-          clipboard content, or full URLs.
+          Analytics never receives what you type into a tool or into search,
+          your files or their names, or your results. PixelUtils never puts
+          these in a page address. You can block the script with a content
+          blocker, and every tool still works.
         </p>
       </section>
 
@@ -115,10 +122,10 @@ export default function PrivacyPage() {
           Material changes will be visible here.
         </h2>
         <p className="mt-3">
-          If a new tool needs a different processing boundary, or analytics or
-          advertising is enabled, this page will be updated before that change
-          is presented as part of the product. The date above identifies the
-          latest published version of this notice.
+          If a new tool needs a different processing boundary, analytics
+          collects anything more, or advertising is enabled, this page will be
+          updated before that change is presented as part of the product. The
+          date above identifies the latest published version of this notice.
         </p>
       </section>
     </TrustPageLayout>
