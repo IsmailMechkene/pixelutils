@@ -23,7 +23,7 @@ export function UploadButton({
         onUpload();
         analytics?.action("upload");
       }}
-      tone="quiet"
+      collapse
     >
       {label}
     </ActionButton>

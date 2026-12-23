@@ -45,9 +45,7 @@ export function TextInputPanel({
       <textarea
         aria-describedby={describedBy}
         aria-invalid={Boolean(error)}
-        className={`mt-3 w-full resize-y rounded-control border bg-canvas px-4 py-3 font-mono text-sm leading-6 text-ink outline-none placeholder:text-ink-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-60 ${
-          error ? "border-red-500" : "border-line-strong"
-        } ${monospace ? "" : "font-sans"}`}
+        className={`field mt-3 ${monospace ? "font-mono pointer-fine:text-sm" : ""}`}
         disabled={disabled}
         id={id}
         onChange={(event) => onChange(event.target.value)}

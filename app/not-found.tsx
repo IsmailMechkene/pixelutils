@@ -1,5 +1,8 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+
+import { ToolList } from "@/components/catalog/tool-list";
+import { ArrowLink } from "@/components/ui/button";
+import { popularTools } from "@/lib/catalog/registry";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,18 +14,19 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-4 py-20 text-center sm:px-6">
-      <p className="page-eyebrow">404 · Not found</p>
-      <h1 className="page-title">This page isn’t part of the toolbox.</h1>
-      <p className="mt-4 max-w-xl text-base leading-7 text-ink-muted">
-        The address may be incorrect, or the tool may not be published yet.
-      </p>
-      <Link
-        className="mt-8 inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
-        href="/"
-      >
-        Return home
-      </Link>
+    <div className="page-section grid gap-10 pt-8 lg:grid-cols-2 lg:items-center lg:pt-16">
+      <div>
+        <h1 className="hero-title">
+          <span className="tone-muted">Nothing</span> at this address
+        </h1>
+        <p className="mt-5 max-w-md text-lg leading-8 text-ink-muted">
+          The link may be mistyped, or the page may have moved.
+        </p>
+        <ArrowLink className="mt-8 w-full sm:w-auto" href="/tools">
+          See all tools
+        </ArrowLink>
+      </div>
+      <ToolList tools={popularTools} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { DownloadButton } from "@/components/tool-shell/download-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { NumberField, RadioCards, TextField } from "@/components/ui/fields";
 import { formatFileSize } from "@/lib/file-tools/format";
 import type { FileToolStatus } from "@/lib/file-tools/types";
 import {
@@ -24,6 +24,24 @@ import { maxPdfFileBytes, pdfAccept } from "@/lib/pdf/types";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 type SplitMode = "range" | "specific" | "individual";
+
+const splitModes = [
+  {
+    value: "range",
+    label: "A range",
+    description: "One PDF from consecutive pages.",
+  },
+  {
+    value: "specific",
+    label: "Chosen pages",
+    description: "One PDF from a page list.",
+  },
+  {
+    value: "individual",
+    label: "Every page",
+    description: "One PDF for each page.",
+  },
+] as const;
 
 interface SplitOutput {
   readonly blob: Blob;
@@ -145,7 +163,9 @@ export default function SplitPdfWorkspace({ slug }: { slug: string }) {
                 blob: createPdfBlob(await extractPdfPages(file, pageNumbers)),
                 filename: getPdfOutputFilename(
                   file.name,
-                  mode === "range" ? `pages-${rangeStart}-${rangeEnd}` : "selected-pages",
+                  mode === "range"
+                    ? `pages-${rangeStart}-${rangeEnd}`
+                    : "selected-pages",
                 ),
                 pages:
                   mode === "range"
@@ -176,76 +196,67 @@ export default function SplitPdfWorkspace({ slug }: { slug: string }) {
         onFilesChange={changeFiles}
         expectedOutput="One or more new PDFs containing the pages you select."
       />
-      <div className="mt-4">
-        <ToolNotice title="Private by design" tone="info">
-          Your PDF stays on your device. Pages are copied into new PDFs and are not converted to images.
-        </ToolNotice>
-      </div>
       <ProcessingStatus
-        message={error || (isBusy && file ? "Reading or preparing your PDF locally..." : undefined)}
+        message={error || (isBusy && file ? "Working on your PDF." : undefined)}
         status={status}
       />
 
       {file && pageCount ? (
         <section aria-labelledby="split-options-title" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-bold text-ink" id="split-options-title">
+            <h2 className="content-title" id="split-options-title">
               Split options
             </h2>
-            <p className="text-xs text-ink-subtle">{pageCount} {pageCount === 1 ? "page" : "pages"}</p>
+            <p className="text-sm text-ink-muted">
+              {pageCount} {pageCount === 1 ? "page" : "pages"}
+            </p>
           </div>
-          <fieldset className="mt-3 grid gap-2 sm:grid-cols-3">
-            <legend className="sr-only">How to split this PDF</legend>
-            {[
-              ["range", "Extract a range", "Create one PDF from consecutive pages."],
-              ["specific", "Extract specific pages", "Create one PDF from a page list."],
-              ["individual", "Split every page", "Create one PDF for each page."],
-            ].map(([value, label, description]) => (
-              <label
-                className="flex min-h-24 cursor-pointer flex-col rounded-card border border-line bg-panel p-3.5 text-sm transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
-                key={value}
-              >
-                <span className="flex items-center gap-2 font-semibold text-ink">
-                  <input
-                    checked={mode === value}
-                    className="size-4 accent-accent"
-                    disabled={isBusy}
-                    name="split-mode"
-                    onChange={() => changeMode(value as SplitMode)}
-                    type="radio"
-                    value={value}
-                  />
-                  {label}
-                </span>
-                <span className="mt-1.5 text-xs leading-5 text-ink-subtle">{description}</span>
-              </label>
-            ))}
-          </fieldset>
+          <RadioCards
+            className="mt-4"
+            disabled={isBusy}
+            hideLabel
+            label="How to split this PDF"
+            onChange={changeMode}
+            options={splitModes}
+            value={mode}
+          />
 
           {mode === "range" ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-sm font-semibold text-ink">
-                First page
-                <input className="min-h-11 rounded-control border border-line bg-panel px-3 text-ink" disabled={isBusy} inputMode="numeric" min="1" onChange={(event) => setRangeStart(event.target.value)} type="number" value={rangeStart} />
-              </label>
-              <label className="grid gap-1.5 text-sm font-semibold text-ink">
-                Last page
-                <input className="min-h-11 rounded-control border border-line bg-panel px-3 text-ink" disabled={isBusy} inputMode="numeric" max={pageCount} min="1" onChange={(event) => setRangeEnd(event.target.value)} type="number" value={rangeEnd} />
-              </label>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <NumberField
+                disabled={isBusy}
+                label="First page"
+                max={pageCount}
+                min={1}
+                onChange={setRangeStart}
+                value={rangeStart}
+              />
+              <NumberField
+                disabled={isBusy}
+                label="Last page"
+                max={pageCount}
+                min={1}
+                onChange={setRangeEnd}
+                value={rangeEnd}
+              />
             </div>
           ) : null}
 
           {mode === "specific" ? (
-            <label className="mt-4 grid gap-1.5 text-sm font-semibold text-ink">
-              Pages to extract
-              <input aria-describedby="specific-pages-help" className="min-h-11 rounded-control border border-line bg-panel px-3 text-ink" disabled={isBusy} onChange={(event) => setSpecificPages(event.target.value)} placeholder="1-3,6,8-10" value={specificPages} />
-              <span className="text-xs font-normal leading-5 text-ink-subtle" id="specific-pages-help">Examples: 1-3, 1,3,5, or 1-3,6,8-10. Pages must be between 1 and {pageCount}.</span>
-            </label>
+            <TextField
+              className="mt-5"
+              disabled={isBusy}
+              help={`For example 1-3,6,8-10. This PDF has ${pageCount} ${pageCount === 1 ? "page" : "pages"}.`}
+              label="Pages to extract"
+              onChange={setSpecificPages}
+              placeholder="1-3,6,8-10"
+              value={specificPages}
+            />
           ) : null}
 
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="action-bar">
             <ToolActions label="Split PDF actions">
-              <ActionButton disabled={isBusy} icon="file" onClick={split} tone="primary">
+              <ActionButton disabled={isBusy} onClick={split} tone="primary">
                 {mode === "individual" ? "Split PDF" : "Extract pages"}
               </ActionButton>
               <ClearButton disabled={isBusy} onClear={clearAll} />
@@ -255,18 +266,49 @@ export default function SplitPdfWorkspace({ slug }: { slug: string }) {
       ) : null}
 
       {outputs.length ? (
-        <section aria-labelledby="split-results-title" className="mt-6 rounded-card border border-success/30 bg-success-soft p-4 sm:p-5">
-          <p className="text-sm font-bold text-success">Complete</p>
-          <h2 className="mt-1 text-lg font-bold text-ink" id="split-results-title">{outputs.length === 1 ? "Your PDF is ready to download" : `${outputs.length} PDFs are ready to download`}</h2>
-          <p className="mt-1 text-sm leading-6 text-ink-muted">Download each generated PDF separately. No files were uploaded or rasterized.</p>
-          <ol className="mt-4 divide-y divide-line rounded-card border border-line bg-panel">
+        <section
+          aria-labelledby="split-results-title"
+          className="feature-card mt-6 p-5 sm:p-8"
+        >
+          <h2
+            className="content-title text-feature-ink"
+            id="split-results-title"
+          >
+            {outputs.length === 1
+              ? "Your PDF is ready to download"
+              : `${outputs.length} PDFs are ready to download`}
+          </h2>
+
+          <ol className="mt-5 grid gap-2">
             {outputs.map((output) => (
-              <li className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4" key={output.filename}>
+              <li
+                className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-feature-line p-3 pl-4"
+                key={output.filename}
+              >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">{output.filename}</p>
-                  <p className="mt-0.5 text-xs text-ink-subtle">{output.pages} · {formatFileSize(output.blob.size)}</p>
+                  <p className="truncate text-base font-medium">
+                    {output.filename}
+                  </p>
+                  <p className="text-sm text-feature-muted">
+                    {output.pages} · {formatFileSize(output.blob.size)}
+                  </p>
                 </div>
-                <DownloadButton analyticsKind="document" data={output.blob} filename={output.filename} label="Download" mimeType="application/pdf" onDownloaded={() => recordToolHistory(slug, "downloaded", { sensitive: false })} tone="primary" />
+                <DownloadButton
+                  analyticsKind="document"
+                  data={output.blob}
+                  filename={output.filename}
+                  label={
+                    <>
+                      Download
+                      <span className="sr-only"> {output.filename}</span>
+                    </>
+                  }
+                  mimeType="application/pdf"
+                  onDownloaded={() =>
+                    recordToolHistory(slug, "downloaded", { sensitive: false })
+                  }
+                  tone="mint"
+                />
               </li>
             ))}
           </ol>

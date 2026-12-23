@@ -12,6 +12,7 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
+import { Checkbox } from "@/components/ui/fields";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { removeDuplicateLines } from "./logic";
@@ -41,87 +42,69 @@ export default function DuplicateLineRemoverWorkspace({
     recordToolHistory(slug, "processed", { sensitive: false });
   }
 
-  const checkboxClass =
-    "size-4 rounded border-line-strong accent-[var(--accent)]";
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         process();
       }}
     >
-      <fieldset>
-        <legend className="text-sm font-semibold text-ink">
-          Comparison options
-        </legend>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-5">
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-            <input
+      <div>
+        <TextInputPanel
+          description="The first occurrence stays in its original position."
+          id="duplicate-lines-input"
+          label="Lines to clean"
+          onChange={setInput}
+          placeholder={"alpha\nbeta\nalpha"}
+          value={input}
+        />
+        <fieldset className="mt-4">
+          <legend className="sr-only">Comparison options</legend>
+          <div className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
+            <Checkbox
               checked={caseSensitive}
-              className={checkboxClass}
-              onChange={(event) => setCaseSensitive(event.target.checked)}
-              type="checkbox"
+              label="Case-sensitive"
+              onChange={setCaseSensitive}
             />
-            Case-sensitive
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-            <input
+            <Checkbox
               checked={trimForComparison}
-              className={checkboxClass}
-              onChange={(event) => setTrimForComparison(event.target.checked)}
-              type="checkbox"
+              label="Ignore surrounding spaces"
+              onChange={setTrimForComparison}
             />
-            Ignore surrounding spaces
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-            <input
+            <Checkbox
               checked={removeEmptyLines}
-              className={checkboxClass}
-              onChange={(event) => setRemoveEmptyLines(event.target.checked)}
-              type="checkbox"
+              label="Remove empty lines"
+              onChange={setRemoveEmptyLines}
             />
-            Remove empty lines
-          </label>
+          </div>
+        </fieldset>
+        <div className="action-bar">
+          <ToolActions label="Cleanup actions">
+            <ActionButton disabled={!input} tone="primary" type="submit">
+              Remove duplicates
+            </ActionButton>
+            <SampleButton
+              onSample={() => {
+                setInput(sample);
+                setOutput("");
+                setRemoved(0);
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
+            />
+            <ClearButton
+              disabled={!input && !output}
+              onClear={() => {
+                setInput("");
+                setOutput("");
+                setRemoved(0);
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
         </div>
-      </fieldset>
-      <TextInputPanel
-        description="The first occurrence stays in its original position."
-        id="duplicate-lines-input"
-        label="Lines to clean"
-        onChange={setInput}
-        placeholder={"alpha\nbeta\nalpha"}
-        value={input}
-      />
-      <div className="mt-5 border-y border-line py-4">
-        <ToolActions label="Cleanup actions">
-          <ActionButton
-            disabled={!input}
-            icon="refresh-cw"
-            tone="primary"
-            type="submit"
-          >
-            Remove duplicates
-          </ActionButton>
-          <SampleButton
-            onSample={() => {
-              setInput(sample);
-              setOutput("");
-              setRemoved(0);
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={!input && !output}
-            onClear={() => {
-              setInput("");
-              setOutput("");
-              setRemoved(0);
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
-          />
-        </ToolActions>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">

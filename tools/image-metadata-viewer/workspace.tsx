@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { FilePicker, ProcessingStatus } from "@/components/file-tools";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { buttonClass } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolStatus } from "@/lib/file-tools/types";
@@ -93,29 +93,20 @@ export default function ImageMetadataViewerWorkspace({
         maxSizeBytes={maxImageCompressorBytes}
         onFilesChange={inspectFile}
       />
-      <div className="mt-4">
-        <ToolNotice title="Private inspection" tone="info">
-          Your image is read only in this browser. Metadata values are never
-          uploaded, logged, or saved.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {file && inspection && sourceUrl ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="metadata-viewer-source-title">
-            <h2
-              className="text-base font-bold text-ink"
-              id="metadata-viewer-source-title"
-            >
+            <h2 className="content-title" id="metadata-viewer-source-title">
               Source image
             </h2>
-            <p className="mt-1 text-xs text-ink-subtle">
+            <p className="mt-1 text-sm wrap-anywhere text-ink-muted">
               {file.name} ·{" "}
               {inspection.mimeType.replace("image/", "").toUpperCase()} ·{" "}
               {formatFileSize(file.size)}
             </p>
-            <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
+            <div className="mt-3 preview-frame">
               <img
                 alt={`Source preview of ${file.name}`}
                 className="max-h-96 max-w-full object-contain"
@@ -125,12 +116,9 @@ export default function ImageMetadataViewerWorkspace({
           </section>
           <section
             aria-labelledby="metadata-results-title"
-            className="rounded-card border border-line bg-panel-muted p-4"
+            className="inset-panel"
           >
-            <h2
-              className="text-base font-bold text-ink"
-              id="metadata-results-title"
-            >
+            <h2 className="content-title" id="metadata-results-title">
               Readable metadata
             </h2>
             {inspection.fields.length ? (
@@ -145,13 +133,13 @@ export default function ImageMetadataViewerWorkspace({
                       <dl className="mt-2 grid gap-2">
                         {fields.map((field) => (
                           <div
-                            className="rounded-control border border-line bg-panel px-3 py-2"
+                            className="rounded-control bg-panel px-4 py-2.5"
                             key={`${field.label}-${field.value}`}
                           >
-                            <dt className="text-xs text-ink-subtle">
+                            <dt className="text-sm text-ink-muted">
                               {field.label}
                             </dt>
-                            <dd className="mt-0.5 break-words text-sm font-semibold text-ink">
+                            <dd className="mt-0.5 text-base font-medium wrap-anywhere">
                               {field.value}
                             </dd>
                           </div>
@@ -167,18 +155,13 @@ export default function ImageMetadataViewerWorkspace({
                 image blocks.
               </p>
             )}
-            <div className="mt-5 border-t border-line pt-4">
-              <p className="text-sm leading-6 text-ink-muted">
-                Want a new export without copied original metadata containers?
-              </p>
+            <div className="mt-6 grid gap-2">
               <Link
-                className="mt-3 inline-flex min-h-11 items-center rounded-control border border-line bg-panel px-3 text-sm font-semibold text-ink hover:bg-panel-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className={buttonClass("primary")}
                 href="/tools/remove-image-metadata"
               >
-                Open Image Metadata Remover
+                Remove this metadata
               </Link>
-            </div>
-            <div className="mt-4">
               <ToolActions label="Metadata viewer actions">
                 <ClearButton onClear={clearAll} />
               </ToolActions>

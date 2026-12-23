@@ -17,6 +17,7 @@ describe("static catalog search index", () => {
       [
         "aliases",
         "category",
+        "icon",
         "keywords",
         "name",
         "searchWeight",

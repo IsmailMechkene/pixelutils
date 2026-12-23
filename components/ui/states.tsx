@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "./icon";
 import type { ActionIconId } from "@/lib/icons/types";
+
+import { Icon } from "./icon";
 
 interface EmptyStateProps {
   title: string;
@@ -17,24 +18,15 @@ export function EmptyState({
   icon = "search",
 }: EmptyStateProps) {
   return (
-    <div className="px-4 py-8 text-center">
-      <Icon className="mx-auto size-5 text-ink-subtle" name={icon} />
-      <p className="mt-3 text-sm font-semibold text-ink">{title}</p>
-      <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-ink-subtle">
+    <div className="px-4 py-10 text-center">
+      <span className="mx-auto grid size-14 place-items-center rounded-full bg-accent-soft">
+        <Icon className="size-6" name={icon} />
+      </span>
+      <p className="mt-4 text-base font-medium">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-ink-muted">
         {description}
       </p>
-      {action ? <div className="mt-4">{action}</div> : null}
-    </div>
-  );
-}
-
-export function LoadingState({ label = "Loading" }: { label?: string }) {
-  return (
-    <div
-      className="h-64 animate-pulse rounded-card bg-panel-muted motion-reduce:animate-none"
-      role="status"
-    >
-      <span className="sr-only">{label}</span>
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }

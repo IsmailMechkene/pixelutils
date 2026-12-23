@@ -12,7 +12,7 @@ export const videoTools = [
     category: "video",
     keywords: ["video compressor", "compress video", "reduce video file size"],
     aliases: ["video size reducer", "shrink video", "compress MP4"],
-    icon: "video",
+    icon: "shrink",
     relatedTools: ["mkv-to-mp4"],
     featured: true,
     searchWeight: 95,

@@ -23,7 +23,7 @@ export function ClearButton({
         onClear();
         analytics?.action("clear");
       }}
-      tone="quiet"
+      collapse
     >
       {label}
     </ActionButton>

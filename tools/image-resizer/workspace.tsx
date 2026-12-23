@@ -7,10 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
-import { FilePicker, FileResult, ProcessingStatus } from "@/components/file-tools";
-import { CustomColorInput } from "@/components/ui/custom-color-input";
-import { CustomSelect } from "@/components/ui/custom-select";
+import {
+  FilePicker,
+  FileResult,
+  ProcessingStatus,
+} from "@/components/file-tools";
+import { ColorField } from "@/components/ui/color-field";
+import { NumberField, Slider, Switch } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
@@ -266,27 +270,18 @@ export default function Workspace({ slug }: { slug: string }) {
         onFilesChange={inspect}
         expectedOutput="A resized image in your selected format."
       />
-      <div className="mt-4">
-        <ToolNotice title="Metadata" tone="info">
-          Re-encoding may remove optional metadata, such as camera details and
-          location.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
       {file && details && sourceUrl && outputType ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="resize-source-title">
-            <h2
-              className="text-base font-bold text-ink"
-              id="resize-source-title"
-            >
+            <h2 className="content-title" id="resize-source-title">
               Original image
             </h2>
-            <p className="mt-1 text-xs text-ink-subtle">
+            <p className="mt-1 text-sm text-ink-muted">
               {details.width} × {details.height} px ·{" "}
               {formatFileSize(file.size)}
             </p>
-            <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
+            <div className="mt-3 preview-frame">
               <img
                 alt={`Original preview of ${file.name}`}
                 className="max-h-96 max-w-full object-contain"
@@ -296,66 +291,49 @@ export default function Workspace({ slug }: { slug: string }) {
           </section>
           <section
             aria-labelledby="resize-settings-title"
-            className="rounded-card border border-line bg-panel-muted p-4"
+            className="inset-panel"
           >
-            <h2
-              className="text-base font-bold text-ink"
-              id="resize-settings-title"
-            >
+            <h2 className="content-title" id="resize-settings-title">
               Resize
             </h2>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <label className="text-sm font-semibold">
-                Width
-                <input
-                  className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3"
-                  inputMode="numeric"
-                  min="1"
-                  onChange={(event) => {
-                    const next = event.target.value;
-                    setWidth(next);
-                    if (locked && details && Number(next) > 0)
-                      setHeight(String(getAspectHeight(Number(next), details)));
-                    clearResult();
-                  }}
-                  type="number"
-                  value={width}
-                />
-              </label>
-              <label className="text-sm font-semibold">
-                Height
-                <input
-                  className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3"
-                  inputMode="numeric"
-                  min="1"
-                  onChange={(event) => {
-                    const next = event.target.value;
-                    setHeight(next);
-                    if (locked && details && Number(next) > 0)
-                      setWidth(String(getAspectWidth(Number(next), details)));
-                    clearResult();
-                  }}
-                  type="number"
-                  value={height}
-                />
-              </label>
-            </div>
-            <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-semibold">
-              <input
-                checked={locked}
-                className="size-4 accent-accent"
-                onChange={(event) => setLocked(event.target.checked)}
-                type="checkbox"
+            <div className="mt-4 grid gap-4">
+              <NumberField
+                label="Width (px)"
+                min={1}
+                onChange={(next) => {
+                  setWidth(next);
+                  if (locked && details && Number(next) > 0)
+                    setHeight(String(getAspectHeight(Number(next), details)));
+                  clearResult();
+                }}
+                value={width}
               />
-              Lock aspect ratio
-            </label>
+              <NumberField
+                label="Height (px)"
+                min={1}
+                onChange={(next) => {
+                  setHeight(next);
+                  if (locked && details && Number(next) > 0)
+                    setWidth(String(getAspectWidth(Number(next), details)));
+                  clearResult();
+                }}
+                value={height}
+              />
+              <div className="grouped-list">
+                <Switch
+                  checked={locked}
+                  label="Lock aspect ratio"
+                  onChange={setLocked}
+                />
+              </div>
+            </div>
             {upscale ? (
               <p className="mt-3 text-sm leading-6 text-warning">
                 This will upscale the image and may reduce visual quality.
               </p>
             ) : null}
             <div className="mt-4">
-              <CustomSelect
+              <Select
                 id="resize-output-format"
                 label="Output format"
                 onChange={(value) => {
@@ -367,27 +345,22 @@ export default function Workspace({ slug }: { slug: string }) {
               />
             </div>
             {lossy ? (
-              <label className="mt-4 block text-sm font-semibold">
-                Quality{" "}
-                <output className="float-right font-mono text-ink-muted">
-                  {quality}
-                </output>
-                <input
-                  className="mt-3 w-full accent-accent"
-                  max="100"
-                  min="40"
-                  onChange={(event) => {
-                    setQuality(event.target.valueAsNumber);
-                    clearResult();
-                  }}
-                  type="range"
-                  value={quality}
-                />
-              </label>
+              <Slider
+                className="mt-5"
+                label="Quality"
+                max={100}
+                min={40}
+                onChange={(value) => {
+                  setQuality(value);
+                  clearResult();
+                }}
+                suffix="%"
+                value={quality}
+              />
             ) : null}
             {outputType === "image/jpeg" ? (
               <div className="mt-4">
-                <CustomColorInput
+                <ColorField
                   id="resize-jpg-background"
                   label="JPG background"
                   onChange={setBackground}
@@ -395,7 +368,7 @@ export default function Workspace({ slug }: { slug: string }) {
                 />
               </div>
             ) : null}
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="action-bar">
               <ToolActions label="Resize actions">
                 {status === "processing" ? (
                   <ActionButton
@@ -411,51 +384,29 @@ export default function Workspace({ slug }: { slug: string }) {
                     Cancel
                   </ActionButton>
                 ) : (
-                  <ActionButton
-                    icon="refresh-cw"
-                    onClick={resize}
-                    tone="primary"
-                  >
+                  <ActionButton onClick={resize} tone="primary">
                     Resize image
                   </ActionButton>
                 )}
                 <ClearButton disabled={!file} onClear={clearAll} />
               </ToolActions>
             </div>
+            <p className="field-help mt-4">
+              The new file may not keep camera details or location.
+            </p>
           </section>
         </div>
       ) : null}
       {result ? (
-        <>
-          <section aria-labelledby="resized-preview-title" className="mt-6">
-            {outputUrl ? (
-              <>
-                <h2
-                  className="text-base font-bold text-ink"
-                  id="resized-preview-title"
-                >
-                  Resized preview
-                </h2>
-                <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
-                  <img
-                    alt="Resized preview"
-                    className="max-h-96 max-w-full object-contain"
-                    src={outputUrl}
-                  />
-                </div>
-              </>
-            ) : null}
-          </section>
-          <FileResult
-            analyticsKind="image"
-            downloadTone="primary"
-            onClear={clearAll}
-            onDownloaded={() =>
-              recordToolHistory(slug, "downloaded", { sensitive: false })
-            }
-            result={result}
-          />
-        </>
+        <FileResult
+          previewUrl={outputUrl}
+          analyticsKind="image"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
       ) : null}
     </div>
   );

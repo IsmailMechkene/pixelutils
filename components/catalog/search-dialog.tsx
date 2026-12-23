@@ -1,84 +1,100 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 
+import { IconButton } from "@/components/ui/button";
+import {
+  ComboboxInput,
+  type ComboboxKeyHandler,
+} from "@/components/ui/combobox";
+import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
+import { ALL_CATEGORIES, searchListId } from "@/lib/catalog/constants";
+import type { SearchSurface } from "@/lib/ui/overlay";
 
-import { SearchDialogSkeleton } from "./search-dialog-skeleton";
+import { SearchResultsSkeleton } from "./search-results-skeleton";
 
-const SearchDialogPanel = lazy(() => import("./search-dialog-panel"));
+const SearchResults = lazy(() => import("./search-results"));
 
-export function SearchDialog() {
-  const [isOpen, setIsOpen] = useState(false);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
+interface SearchDialogProps {
+  open: boolean;
+  surface: SearchSurface;
+  onClose: () => void;
+}
 
-  function openDialog() {
-    returnFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    setIsOpen(true);
-  }
+export function SearchDialog({ open, surface, onClose }: SearchDialogProps) {
+  return (
+    <Dialog
+      hideHeader
+      onClose={onClose}
+      open={open}
+      size="search"
+      title="Search all tools"
+    >
+      <SearchForm onClose={onClose} surface={surface} />
+    </Dialog>
+  );
+}
 
-  function closeDialog(restoreFocus = true) {
-    setIsOpen(false);
-    if (restoreFocus) {
-      window.setTimeout(() => returnFocusRef.current?.focus(), 0);
-    }
-  }
-
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        const homepageSearch = document.getElementById("tool-search");
-        if (homepageSearch instanceof HTMLInputElement) {
-          homepageSearch.focus();
-          return;
-        }
-        returnFocusRef.current =
-          document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-        setIsOpen(true);
-      }
-    };
-
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
+// The input renders at once, inside the tap that opened the window. That is
+// what makes iOS raise the keyboard; the results load right after.
+function SearchForm({ surface, onClose }: Omit<SearchDialogProps, "open">) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
+  const [activeOptionId, setActiveOptionId] = useState<string>();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const keyHandlerRef = useRef<ComboboxKeyHandler | undefined>(undefined);
 
   return (
     <>
-      <button
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        className="hidden min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-panel-muted hover:text-ink sm:inline-flex"
-        onClick={openDialog}
-        type="button"
-      >
-        <Icon className="size-4" name="search" />
-        Search tools
-        <kbd className="ml-1 hidden rounded-small border border-line bg-canvas px-1.5 py-0.5 font-sans text-xs text-ink-subtle xl:inline-flex">
-          Ctrl K
-        </kbd>
-      </button>
-      <button
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        aria-label="Search tools"
-        className="inline-flex size-11 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-panel-muted hover:text-ink sm:hidden"
-        onClick={openDialog}
-        type="button"
-      >
-        <Icon className="size-4" name="search" />
-      </button>
-
-      {isOpen ? (
-        <Suspense fallback={<SearchDialogSkeleton />}>
-          <SearchDialogPanel onClose={closeDialog} />
-        </Suspense>
-      ) : null}
+      <div className="flex shrink-0 items-center gap-2 px-3 pt-1 pb-2 sm:p-4 sm:pb-2">
+        <div className="field flex min-w-0 flex-1 items-center gap-3 rounded-full pr-1">
+          <Icon className="size-5 shrink-0 text-ink-subtle" name="search" />
+          <ComboboxInput
+            activeOptionId={activeOptionId}
+            className="h-12 w-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-subtle"
+            data-autofocus
+            enterKeyHint="go"
+            keyHandlerRef={keyHandlerRef}
+            label="Search tools"
+            listId={searchListId}
+            onChange={setQuery}
+            placeholder="Search tools"
+            ref={inputRef}
+            value={query}
+          />
+          {query ? (
+            <IconButton
+              icon="x"
+              label="Clear search"
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+              tone="quiet"
+            />
+          ) : null}
+        </div>
+        <button
+          className="min-h-11 shrink-0 rounded-full px-2 text-base font-medium"
+          onClick={onClose}
+          type="button"
+        >
+          Close
+        </button>
+      </div>
+      <Suspense fallback={<SearchResultsSkeleton />}>
+        <SearchResults
+          category={category}
+          keyHandlerRef={keyHandlerRef}
+          onActiveChange={setActiveOptionId}
+          onCategoryChange={setCategory}
+          onClose={onClose}
+          onQueryChange={setQuery}
+          query={query}
+          surface={surface}
+        />
+      </Suspense>
     </>
   );
 }

@@ -1,0 +1,183 @@
+/*
+ * PixelUtils design tokens. This is the only place where colours, type, radii,
+ * shadows, motion, and layer order are defined. Components use the Tailwind
+ * names from the @theme block or the variables directly, never raw values.
+ *
+ * lib/ui/brand.ts repeats the few colours that image and manifest routes need,
+ * because those cannot read CSS variables. A test keeps the two in step.
+ */
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-panel-muted: var(--panel-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-ghost: var(--ink-ghost);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-feature: var(--feature);
+  --color-feature-ink: var(--feature-ink);
+  --color-feature-muted: var(--feature-muted);
+  --color-feature-line: var(--feature-line);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --font-sans:
+    var(--font-grotesk), ui-sans-serif, system-ui, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --text-tab: 0.6875rem;
+  --text-tab--line-height: 1;
+  --text-headline: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.02em;
+  --text-title: clamp(2.125rem, 1.7rem + 2vw, 3.25rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.028em;
+  --text-display: clamp(2.5rem, 1.55rem + 4.2vw, 5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.034em;
+
+  --radius-small: 0.5rem;
+  --radius-control: 0.875rem;
+  --radius-field: 1rem;
+  --radius-card: 1.625rem;
+
+  --shadow-card: none;
+  --shadow-overlay: 0 18px 50px rgb(2 30 25 / 18%);
+}
+
+:root {
+  /* Brand constants, the same in both themes. */
+  --mint: #57e9a8;
+  --mint-ink: #03453a;
+  --gradient-from: #a0ded9;
+  --gradient-to: #5de9aa;
+  --feature: #03453a;
+  --feature-ink: #ffffff;
+  --feature-muted: #b9d6ce;
+  --feature-line: #2f6c60;
+
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --motion-deliberate: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --layer-header: 40;
+  --layer-tab-bar: 45;
+  --layer-popover: 60;
+  --layer-toast: 90;
+  --layer-skip-link: 100;
+
+  --control-height: 3.25rem;
+  --touch-target: 2.75rem;
+  --tab-bar-height: 4rem;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --keyboard-inset: 0px;
+  --canvas: #f0f0f0;
+  --panel: #ffffff;
+  --panel-muted: #ebebeb;
+  --ink: #03453a;
+  --ink-muted: #4f5c57;
+  --ink-subtle: #5b6762;
+  --ink-ghost: #7a8681;
+  --line: #e1e4e2;
+  --line-strong: #bcc5c1;
+  --field: var(--canvas);
+  --field-line: #7a8882;
+  --accent: #03453a;
+  --accent-hover: #0a5a4c;
+  --accent-pressed: #022e27;
+  --accent-soft: #d9f8ea;
+  --accent-ink: #ffffff;
+  --success: #0b6648;
+  --success-soft: #dcf7ea;
+  --success-line: #a9e3c9;
+  --danger: #a5261d;
+  --danger-soft: #fdecea;
+  --danger-line: #f0b9b4;
+  --warning: #744a00;
+  --warning-soft: #fff1cc;
+  --scrim: rgb(2 30 25 / 48%);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #0a1512;
+  --panel: #12211d;
+  --panel-muted: #1b2e28;
+  --ink: #e8f4ef;
+  --ink-muted: #b0c0ba;
+  --ink-subtle: #9aaba5;
+  --ink-ghost: #7f918a;
+  --line: #22362f;
+  --line-strong: #3b534b;
+  --field: var(--canvas);
+  --field-line: #64796f;
+  --accent: #57e9a8;
+  --accent-hover: #7cf0bd;
+  --accent-pressed: #3fcf8f;
+  --accent-soft: #123b30;
+  --accent-ink: #03312a;
+  --success: #6fe3b0;
+  --success-soft: #113529;
+  --success-line: #245f4b;
+  --danger: #ffb4ab;
+  --danger-soft: #3a1a18;
+  --danger-line: #72332e;
+  --warning: #f3cc79;
+  --warning-soft: #382b10;
+  --scrim: rgb(0 0 0 / 64%);
+  color-scheme: dark;
+}
+
+/* Used only when the theme script could not run. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --canvas: #0a1512;
+    --panel: #12211d;
+    --panel-muted: #1b2e28;
+    --ink: #e8f4ef;
+    --ink-muted: #b0c0ba;
+    --ink-subtle: #9aaba5;
+    --ink-ghost: #7f918a;
+    --line: #22362f;
+    --line-strong: #3b534b;
+    --field: var(--canvas);
+    --field-line: #64796f;
+    --accent: #57e9a8;
+    --accent-hover: #7cf0bd;
+    --accent-pressed: #3fcf8f;
+    --accent-soft: #123b30;
+    --accent-ink: #03312a;
+    --success: #6fe3b0;
+    --success-soft: #113529;
+    --success-line: #245f4b;
+    --danger: #ffb4ab;
+    --danger-soft: #3a1a18;
+    --danger-line: #72332e;
+    --warning: #f3cc79;
+    --warning-soft: #382b10;
+    --scrim: rgb(0 0 0 / 64%);
+    color-scheme: dark;
+  }
+}

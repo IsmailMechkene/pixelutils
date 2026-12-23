@@ -11,6 +11,8 @@ import {
   ToolActions,
 } from "@/components/tool-shell";
 
+import { Slider, Switch } from "@/components/ui/fields";
+
 import { generatePassword, type PasswordOptions } from "./logic";
 
 function cryptographicBytes(length: number) {
@@ -65,80 +67,60 @@ export default function PasswordGeneratorWorkspace() {
     ["lowercase", "Lowercase letters (a–z)"],
     ["numbers", "Numbers (0–9)"],
     ["symbols", "Symbols (!@#$…)"],
-    ["excludeAmbiguous", "Exclude ambiguous characters (I, l, 1, O, 0, o)"],
+    ["excludeAmbiguous", "Skip look-alikes (I, l, 1, O, 0, o)"],
   ];
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         generate();
       }}
     >
-      <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
-        <div>
-          <label
-            className="text-sm font-semibold text-ink"
-            htmlFor="password-length"
-          >
-            Password length
-          </label>
-          <input
-            aria-describedby="password-length-help"
-            className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-accent"
-            id="password-length"
-            max={128}
-            min={8}
-            onChange={(event) => update("length", event.target.valueAsNumber)}
-            type="number"
-            value={Number.isNaN(options.length) ? "" : options.length}
-          />
-          <p className="mt-2 text-xs text-ink-subtle" id="password-length-help">
-            Choose 8 to 128 characters.
-          </p>
-        </div>
-        <fieldset>
-          <legend className="text-sm font-semibold text-ink">
-            Character options
-          </legend>
-          <div className="mt-2 grid gap-1 sm:grid-cols-2">
+      <div>
+        <Slider
+          id="password-length"
+          label="Password length"
+          max={128}
+          min={8}
+          onChange={(value) => update("length", value)}
+          value={options.length}
+        />
+        <fieldset className="mt-4">
+          <legend className="field-label mb-2">Characters</legend>
+          <div className="grouped-list inset-panel p-0">
             {optionLabels.map(([key, label]) => (
-              <label
-                className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"
+              <Switch
+                checked={options[key]}
                 key={key}
-              >
-                <input
-                  checked={options[key]}
-                  className="size-4 accent-[var(--accent)]"
-                  onChange={(event) => update(key, event.target.checked)}
-                  type="checkbox"
-                />
-                {label}
-              </label>
+                label={label}
+                onChange={(checked) => update(key, checked)}
+              />
             ))}
           </div>
         </fieldset>
-      </div>
-      {error ? (
-        <div className="mt-4">
-          <ErrorMessage id="password-error" message={error} />
+        {error ? (
+          <div className="mt-4">
+            <ErrorMessage id="password-error" message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions label="Password actions">
+            <ActionButton tone="primary" type="submit">
+              Generate password
+            </ActionButton>
+            <ClearButton
+              disabled={!output}
+              onClear={() => {
+                setOutput("");
+                setError("");
+              }}
+            />
+          </ToolActions>
         </div>
-      ) : null}
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions label="Password actions">
-          <ActionButton icon="key-round" tone="primary" type="submit">
-            Generate password
-          </ActionButton>
-          <ClearButton
-            disabled={!output}
-            onClear={() => {
-              setOutput("");
-              setError("");
-            }}
-          />
-        </ToolActions>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">
@@ -149,9 +131,10 @@ export default function PasswordGeneratorWorkspace() {
               />
             </ToolActions>
           }
-          description="Generated with crypto.getRandomValues. Passwords are never saved to tool history."
+          description="Made on this device and never saved."
           id="password-output"
           label="Generated password"
+          rows={6}
           value={output}
         />
       </div>

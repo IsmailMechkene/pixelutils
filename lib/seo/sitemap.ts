@@ -13,11 +13,19 @@ export function createSitemapEntries(
 ): MetadataRoute.Sitemap {
   const publishedTools = tools.filter((tool) => tool.status === "published");
   const toUrl = (path: string) => new URL(path, siteUrl).toString();
+  const newestToolDate = publishedTools
+    .map((tool) => tool.updatedAt)
+    .toSorted()
+    .at(-1);
   const staticEntries: MetadataRoute.Sitemap = Object.values(staticPageSeo).map(
     (page) => ({
       url: toUrl(page.canonical),
+      ...(page.canonical === "/tools" && newestToolDate
+        ? { lastModified: newestToolDate }
+        : {}),
       changeFrequency: page.canonical === "/" ? "weekly" : "monthly",
-      priority: page.canonical === "/" ? 1 : 0.5,
+      priority:
+        page.canonical === "/" ? 1 : page.canonical === "/tools" ? 0.9 : 0.5,
     }),
   );
 
@@ -53,5 +61,10 @@ export function createSitemapEntries(
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...categoryEntries, ...toolEntries, ...guideEntries];
+  return [
+    ...staticEntries,
+    ...categoryEntries,
+    ...toolEntries,
+    ...guideEntries,
+  ];
 }

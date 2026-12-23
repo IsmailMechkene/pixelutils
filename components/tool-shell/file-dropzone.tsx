@@ -4,11 +4,11 @@
 
 import { useId, useState } from "react";
 
+import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { acceptsFile } from "@/lib/file-tools/acceptance";
 
 import { ErrorMessage } from "./error-message";
-import { DragOverlay } from "./drag-overlay";
 
 interface FileDropzoneProps {
   onFiles: (files: readonly File[]) => void;
@@ -18,6 +18,8 @@ interface FileDropzoneProps {
   disabled?: boolean;
   label?: string;
   description?: string;
+  /** Shorter version for when files are already chosen. */
+  compact?: boolean;
 }
 
 export function FileDropzone({
@@ -27,12 +29,16 @@ export function FileDropzone({
   maxSizeBytes = 10 * 1024 * 1024,
   disabled = false,
   label = "Choose a file or drop it here",
-  description = "The file stays in your browser.",
+  description,
+  compact = false,
 }: FileDropzoneProps) {
   const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string>();
   const errorId = `${inputId}-error`;
+  // Dropping a file only makes sense on larger screens, so phones get the
+  // first half of labels such as "Choose a PDF or drop it here".
+  const [chooseLabel, dropLabel] = label.split(/ (?=or drop)/);
 
   function handleFiles(fileList: FileList | null) {
     const files = Array.from(fileList ?? []);
@@ -73,11 +79,15 @@ export function FileDropzone({
         type="file"
       />
       <label
-        className={`relative flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-card border border-dashed px-6 py-8 text-center transition-colors duration-150 peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent ${
+        className={`flex cursor-pointer items-center justify-center rounded-card border-2 border-dashed text-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ink ${
+          compact
+            ? "flex-wrap gap-x-4 gap-y-1 px-4 py-3"
+            : "min-h-56 flex-col px-5 py-8 sm:min-h-72"
+        } ${
           isDragging
             ? "border-accent bg-accent-soft"
             : "border-line-strong bg-canvas hover:border-accent"
-        } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+        } ${disabled ? "cursor-not-allowed opacity-55" : ""}`}
         htmlFor={inputId}
         onDragEnter={(event) => {
           event.preventDefault();
@@ -91,14 +101,28 @@ export function FileDropzone({
           if (!disabled) handleFiles(event.dataTransfer.files);
         }}
       >
-        <span className="grid size-11 place-items-center rounded-card bg-accent-soft text-accent">
-          <Icon className="size-4" name="file-up" />
+        {compact ? null : (
+          <span className="mb-6 grid size-16 place-items-center rounded-full bg-mint text-mint-ink">
+            <Icon className="size-7" name="file-up" />
+          </span>
+        )}
+        <span
+          className={`${buttonClass(compact ? "default" : "primary")} max-w-full`}
+        >
+          <span className="truncate">
+            {isDragging ? "Drop to add" : chooseLabel}
+          </span>
         </span>
-        <span className="mt-4 text-sm font-semibold text-ink">{label}</span>
-        <span className="mt-1 text-xs leading-5 text-ink-subtle">
-          {description}
-        </span>
-        <DragOverlay visible={isDragging} />
+        {dropLabel ? (
+          <span className="mt-3 hidden text-sm text-ink-muted sm:block">
+            {dropLabel}
+          </span>
+        ) : null}
+        {description && !compact ? (
+          <span className="mt-3 max-w-md text-sm leading-5 text-ink-muted sm:mt-1">
+            {description}
+          </span>
+        ) : null}
       </label>
       {error ? (
         <div className="mt-3">

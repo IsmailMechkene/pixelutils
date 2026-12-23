@@ -86,6 +86,7 @@ export type ToolSearchItem = Pick<
   | "keywords"
   | "aliases"
   | "searchWeight"
+  | "icon"
 >;
 
 export interface CatalogSearchIndex {
@@ -109,9 +110,13 @@ export type ToolCardItem = Pick<
 export interface CategoryDefinition {
   readonly slug: CategorySlug;
   readonly name: string;
+  /** Heading for the tools together, when "<name> tools" does not read well. */
+  readonly collectionName?: string;
   readonly shortDescription: string;
   readonly description: string;
   readonly selectionGuide: string;
   readonly icon: CategoryIconId;
   readonly order: number;
+  /** Search result title (without the site name) and description. */
+  readonly seo: SeoDefinition;
 }

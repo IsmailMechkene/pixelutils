@@ -1,6 +1,5 @@
-import { ToolIcon } from "@/components/ui/icon";
-import type { ToolDefinition } from "@/lib/catalog/types";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
+import type { ToolDefinition } from "@/lib/catalog/types";
 
 interface ToolHeaderProps {
   tool: ToolDefinition;
@@ -8,22 +7,14 @@ interface ToolHeaderProps {
 
 export function ToolHeader({ tool }: ToolHeaderProps) {
   return (
-    <header className="max-w-3xl">
-      <div className="flex items-start gap-4">
-        <span className="mt-1 grid size-11 shrink-0 place-items-center rounded-control border border-line bg-panel-muted text-accent">
-          <ToolIcon className="size-6" name={tool.icon} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="mono-label text-ink-subtle">Tool / local browser processing</p>
-            <FavoriteButton slug={tool.slug} />
-          </div>
-          <h1 className="page-title mt-3">{tool.name}</h1>
-          <p className="mt-3 text-base leading-7 text-ink-muted sm:text-lg">
-            {tool.longDescription}
-          </p>
-        </div>
+    <header className="flex items-start justify-between gap-4">
+      <div className="min-w-0 max-w-3xl">
+        <h1 className="page-title">{tool.name}</h1>
+        <p className="mt-2 text-base leading-6 text-ink-muted sm:mt-3 sm:text-lg sm:leading-7">
+          {tool.shortDescription}
+        </p>
       </div>
+      <FavoriteButton slug={tool.slug} />
     </header>
   );
 }

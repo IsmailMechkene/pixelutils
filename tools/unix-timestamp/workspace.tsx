@@ -12,7 +12,9 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { DateField } from "@/components/ui/date-field";
+import { SegmentedControl, TextField } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { dateToTimestamp, timestampToDate, type TimestampUnit } from "./logic";
@@ -67,114 +69,102 @@ export default function UnixTimestampWorkspace({ slug }: { slug: string }) {
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         convert();
       }}
     >
-      <fieldset>
-        <legend className="text-sm font-semibold text-ink">
-          Conversion direction
-        </legend>
-        <div className="mt-2 inline-flex flex-wrap gap-1 rounded-control bg-panel-muted p-1">
-          {(["timestamp-to-date", "date-to-timestamp"] as const).map(
-            (value) => (
-              <label
-                className={`inline-flex min-h-11 cursor-pointer items-center rounded-control px-4 text-sm font-medium transition-colors focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent ${direction === value ? "bg-panel text-ink shadow-sm" : "text-ink-muted hover:text-ink"}`}
-                key={value}
-              >
-                <input
-                  checked={direction === value}
-                  className="sr-only"
-                  name="timestamp-direction"
-                  onChange={() => setConversion(value)}
-                  type="radio"
-                />
-                {value === "timestamp-to-date"
-                  ? "Timestamp to date"
-                  : "Date to timestamp"}
-              </label>
-            ),
-          )}
-        </div>
-      </fieldset>
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            className="text-sm font-semibold text-ink"
-            htmlFor="timestamp-input"
-          >
-            {direction === "timestamp-to-date"
-              ? "Unix timestamp"
-              : "Local date and time"}
-          </label>
-          <input
-            aria-describedby={error ? "timestamp-error" : "timestamp-help"}
-            aria-invalid={Boolean(error)}
-            className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 font-mono text-sm text-ink outline-none focus:border-accent"
-            id="timestamp-input"
-            onChange={(event) => {
-              setInput(event.target.value);
-              setError("");
-            }}
-            placeholder={
-              direction === "timestamp-to-date" ? "1704067200" : undefined
-            }
-            type={direction === "timestamp-to-date" ? "text" : "datetime-local"}
-            value={input}
-          />
-        </div>
-        <CustomSelect
-          id="timestamp-unit"
-          label="Timestamp unit"
-          onChange={(value) => {
-            setUnit(value);
-            setOutput("");
-          }}
-          options={unitOptions}
-          value={unit}
+      <div>
+        <SegmentedControl
+          hideLabel
+          label="Conversion direction"
+          onChange={setConversion}
+          options={[
+            { value: "timestamp-to-date", label: "Timestamp to date" },
+            { value: "date-to-timestamp", label: "Date to timestamp" },
+          ]}
+          value={direction}
         />
-      </div>
-      <p className="mt-2 text-xs leading-5 text-ink-subtle" id="timestamp-help">
-        Units are never guessed. Dates entered here use your browser&apos;s
-        local time zone; UTC is shown explicitly in results.
-      </p>
-      {error ? (
-        <div className="mt-3">
-          <ErrorMessage id="timestamp-error" message={error} />
+        <div className="mt-5 grid gap-5">
+          {direction === "timestamp-to-date" ? (
+            <TextField
+              errorId={error ? "timestamp-error" : undefined}
+              id="timestamp-input"
+              inputMode="numeric"
+              label="Unix timestamp"
+              onChange={(value) => {
+                setInput(value);
+                setError("");
+              }}
+              placeholder="1704067200"
+              value={input}
+            />
+          ) : (
+            <DateField
+              describedBy={error ? "timestamp-error" : "timestamp-help"}
+              id="timestamp-date"
+              invalid={Boolean(error)}
+              label="Local date and time"
+              onChange={(value) => {
+                setInput(value);
+                setError("");
+              }}
+              value={input}
+              withTime
+            />
+          )}
+          <Select
+            id="timestamp-unit"
+            label="Timestamp unit"
+            onChange={(value) => {
+              setUnit(value);
+              setOutput("");
+            }}
+            options={unitOptions}
+            value={unit}
+          />
         </div>
-      ) : null}
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions label="Converter actions">
-          <ActionButton icon="refresh-cw" tone="primary" type="submit">
-            Convert
-          </ActionButton>
-          <SampleButton
-            onSample={() => {
-              setInput(
-                direction === "timestamp-to-date"
-                  ? unit === "seconds"
-                    ? "1704067200"
-                    : "1704067200000"
-                  : "2024-01-01T12:00",
-              );
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={!input && !output}
-            onClear={() => {
-              setInput("");
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
-          />
-        </ToolActions>
+        <p className="field-help" id="timestamp-help">
+          Dates use your device&apos;s time zone. The result also shows UTC.
+        </p>
+        {error ? (
+          <div className="mt-3">
+            <ErrorMessage id="timestamp-error" message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions label="Converter actions">
+            <ActionButton tone="primary" type="submit">
+              Convert
+            </ActionButton>
+            <SampleButton
+              onSample={() => {
+                setInput(
+                  direction === "timestamp-to-date"
+                    ? unit === "seconds"
+                      ? "1704067200"
+                      : "1704067200000"
+                    : "2024-01-01T12:00",
+                );
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
+            />
+            <ClearButton
+              disabled={!input && !output}
+              onClear={() => {
+                setInput("");
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
+        </div>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">
@@ -201,6 +191,7 @@ export default function UnixTimestampWorkspace({ slug }: { slug: string }) {
           }
           id="timestamp-output"
           label="Conversion result"
+          rows={6}
           value={output}
         />
       </div>

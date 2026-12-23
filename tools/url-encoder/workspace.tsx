@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { BidirectionalTextWorkspace } from "@/components/tool-shell/bidirectional-text-workspace";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Select } from "@/components/ui/select";
 
 import { decodeUrl, encodeUrl, type UrlMode } from "./logic";
 
@@ -17,7 +17,7 @@ export default function UrlEncoderWorkspace({ slug }: { slug: string }) {
 
   return (
     <div>
-      <CustomSelect
+      <Select
         className="sm:max-w-xs"
         description="Component mode escapes separators such as &, =, and /. Full URL mode keeps structural URL characters."
         id="url-encoding-scope"

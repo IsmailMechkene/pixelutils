@@ -171,7 +171,7 @@ export const guideRegistry: readonly GuideDefinition[] = [
           label: "A header-based CSV becomes an array of objects",
           language: "csv / json",
           value:
-            'name,role\\nAda,Engineer\\nLin,Designer\\n\\nbecomes\\n\\n[\\n  {\\n    "name": "Ada",\\n    "role": "Engineer"\\n  },\\n  {\\n    "name": "Lin",\\n    "role": "Designer"\\n  }\\n]',
+            'name,role\nAda,Engineer\nLin,Designer\n\nbecomes\n\n[\n  {\n    "name": "Ada",\n    "role": "Engineer"\n  },\n  {\n    "name": "Lin",\n    "role": "Designer"\n  }\n]',
         },
       },
       {

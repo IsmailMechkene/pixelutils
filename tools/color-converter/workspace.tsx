@@ -49,7 +49,7 @@ export default function ColorConverterWorkspace({ slug }: { slug: string }) {
         convert();
       }}
     >
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="workspace-split">
         <div>
           <TextInputPanel
             id="color-input"
@@ -64,14 +64,9 @@ export default function ColorConverterWorkspace({ slug }: { slug: string }) {
             rows={5}
             value={input}
           />
-          <div className="mt-4 border-t border-line pt-4">
+          <div className="action-bar">
             <ToolActions>
-              <ActionButton
-                disabled={!input}
-                icon="refresh-cw"
-                tone="primary"
-                type="submit"
-              >
+              <ActionButton disabled={!input} tone="primary" type="submit">
                 Convert color
               </ActionButton>
               <SampleButton
@@ -100,6 +95,7 @@ export default function ColorConverterWorkspace({ slug }: { slug: string }) {
             id="color-output"
             label="Converted values"
             description="Alpha is included only when it is below 1."
+            rows={5}
             value={output}
             actions={
               <ToolActions label="Output actions">
@@ -121,13 +117,13 @@ export default function ColorConverterWorkspace({ slug }: { slug: string }) {
             }
           />
           <div
-            className="mt-4 flex min-h-24 items-center justify-center rounded-card border border-line-strong p-4 text-sm font-semibold"
+            className="mt-4 flex min-h-32 items-end rounded-card border border-line p-5 text-headline font-medium"
             style={{
-              backgroundColor: preview || "var(--panel-muted)",
+              backgroundColor: preview || "var(--canvas)",
               color: previewTextColor,
             }}
           >
-            {preview ? "Color preview" : "Preview"}
+            {preview ? preview : "Color preview"}
           </div>
         </div>
       </div>

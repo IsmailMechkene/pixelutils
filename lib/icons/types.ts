@@ -24,6 +24,19 @@ export const toolIconIds = [
   "image",
   "video",
   "mail-open",
+  "shrink",
+  "crop",
+  "scaling",
+  "rotate-cw-square",
+  "app-window",
+  "eraser",
+  "scan-eye",
+  "combine",
+  "scissors",
+  "images",
+  "file-stack",
+  "contrast",
+  "ticket-percent",
 ] as const;
 
 export type ToolIconId = (typeof toolIconIds)[number];
@@ -83,6 +96,21 @@ export const actionIconIds = [
   "trash-2",
   "triangle-alert",
   "x",
+  "arrow-down",
+  "arrow-up",
+  "book-open",
+  "calendar",
+  "chevron-left",
+  "ellipsis",
+  "grip-vertical",
+  "house",
+  "layout-grid",
+  "loader-circle",
+  "lock",
+  "mail",
+  "minus",
+  "plus",
+  "rotate-cw",
 ] as const;
 
 export type ActionIconId = (typeof actionIconIds)[number];

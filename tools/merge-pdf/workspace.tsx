@@ -11,7 +11,6 @@ import {
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
 import { formatFileSize } from "@/lib/file-tools/format";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
 import { mergePdfFiles } from "@/lib/pdf/pdf-lib-client";
@@ -57,7 +56,9 @@ export default function MergePdfWorkspace({ slug }: { slug: string }) {
     setStatus("processing");
     try {
       const bytes = await mergePdfFiles(files);
-      const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      const blob = new Blob([new Uint8Array(bytes)], {
+        type: "application/pdf",
+      });
       setResult({
         blob,
         filename: "merged.pdf",
@@ -65,7 +66,12 @@ export default function MergePdfWorkspace({ slug }: { slug: string }) {
         summary: `${files.length} PDFs were merged in the selected order.`,
         before: [
           { label: "Files", value: String(files.length) },
-          { label: "Total size", value: formatFileSize(files.reduce((total, file) => total + file.size, 0)) },
+          {
+            label: "Total size",
+            value: formatFileSize(
+              files.reduce((total, file) => total + file.size, 0),
+            ),
+          },
         ],
         after: [{ label: "File size", value: formatFileSize(blob.size) }],
       });
@@ -81,30 +87,68 @@ export default function MergePdfWorkspace({ slug }: { slug: string }) {
 
   return (
     <div>
-      <FilePicker accept={pdfAccept} description="PDF files." disabled={status === "processing"} expectedOutput="One merged PDF in the order you choose." files={files} label="Choose PDFs or drop them here" maxSizeBytes={maxPdfFileBytes} multiple onFilesChange={changeFiles} showList={false} />
-      <div className="mt-4">
-        <ToolNotice title="Private by design" tone="info">Your PDFs stay on your device. Pages are copied directly into a new PDF and are not converted to images.</ToolNotice>
-      </div>
+      <FilePicker
+        accept={pdfAccept}
+        description="PDF files."
+        disabled={status === "processing"}
+        expectedOutput="One merged PDF in the order you choose."
+        files={files}
+        label="Choose PDFs or drop them here"
+        maxSizeBytes={maxPdfFileBytes}
+        multiple
+        onFilesChange={changeFiles}
+        showList={false}
+      />
       <ProcessingStatus message={error || undefined} status={status} />
 
       {files.length ? (
         <section aria-labelledby="merge-files-title" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-bold text-ink" id="merge-files-title">Files to merge</h2>
-            <p className="text-xs text-ink-subtle">{files.length} {files.length === 1 ? "file" : "files"} · {formatFileSize(totalSize)}</p>
+            <h2 className="content-title" id="merge-files-title">
+              Files to merge
+            </h2>
+            <p className="text-sm text-ink-muted">
+              {files.length} {files.length === 1 ? "file" : "files"} ·{" "}
+              {formatFileSize(totalSize)}
+            </p>
           </div>
-          <p className="mt-1 text-xs leading-5 text-ink-subtle">Drag to reorder with a mouse, or use the move buttons on any device. The first file becomes the first section of the merged PDF.</p>
-          <ReorderableFileList disabled={status === "processing"} fileDetails={(file) => `PDF · ${formatFileSize(file.size)}`} files={files} onFilesChange={changeFiles} />
-          <div className="mt-5 border-t border-line pt-4">
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
+            Use the arrows to change the order, or drag the rows.
+          </p>
+          <ReorderableFileList
+            disabled={status === "processing"}
+            fileDetails={(file) => `PDF · ${formatFileSize(file.size)}`}
+            files={files}
+            onFilesChange={changeFiles}
+          />
+          <div className="action-bar">
             <ToolActions label="Merge PDF actions">
-              <ActionButton disabled={files.length < 2 || status === "processing"} icon="file" onClick={merge} tone="primary">Merge PDFs</ActionButton>
-              <ClearButton disabled={status === "processing" || !files.length} onClear={clearAll} />
+              <ActionButton
+                disabled={files.length < 2 || status === "processing"}
+                onClick={merge}
+                tone="primary"
+              >
+                Merge PDFs
+              </ActionButton>
+              <ClearButton
+                disabled={status === "processing" || !files.length}
+                onClear={clearAll}
+              />
             </ToolActions>
           </div>
         </section>
       ) : null}
 
-      {result ? <FileResult analyticsKind="document" downloadTone="primary" onClear={clearAll} onDownloaded={() => recordToolHistory(slug, "downloaded", { sensitive: false })} result={result} /> : null}
+      {result ? (
+        <FileResult
+          analyticsKind="document"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
+      ) : null}
     </div>
   );
 }

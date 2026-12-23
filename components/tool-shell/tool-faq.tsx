@@ -1,5 +1,5 @@
+import { Accordion } from "@/components/ui/disclosure";
 import type { FaqEntry } from "@/lib/catalog/types";
-import { Icon } from "@/components/ui/icon";
 
 interface ToolFaqProps {
   entries: readonly FaqEntry[];
@@ -10,25 +10,15 @@ export function ToolFAQ({ entries }: ToolFaqProps) {
 
   return (
     <section aria-labelledby="tool-faq-title">
-      <h2 className="content-title" id="tool-faq-title">
-        Frequently asked questions
+      <h2 className="content-title mb-4" id="tool-faq-title">
+        Questions and answers
       </h2>
-      <div className="mt-5 divide-y divide-line rounded-card border border-line bg-panel px-5">
-        {entries.map((entry) => (
-          <details className="group py-4" key={entry.question}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink marker:content-none">
-              {entry.question}
-              <Icon
-                className="size-4 shrink-0 text-ink-subtle transition-transform group-open:rotate-180"
-                name="chevron-down"
-              />
-            </summary>
-            <p className="pb-2 pr-8 text-sm leading-7 text-ink-muted">
-              {entry.answer}
-            </p>
-          </details>
-        ))}
-      </div>
+      <Accordion
+        items={entries.map((entry) => ({
+          title: entry.question,
+          content: entry.answer,
+        }))}
+      />
     </section>
   );
 }

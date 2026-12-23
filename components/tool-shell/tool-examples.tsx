@@ -9,33 +9,25 @@ export function ToolExamples({ examples }: ToolExamplesProps) {
 
   return (
     <section aria-labelledby="tool-examples-title">
-      <h2 className="content-title" id="tool-examples-title">
+      <h2 className="content-title mb-4" id="tool-examples-title">
         Examples
       </h2>
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {examples.map((example) => (
-          <article
-            className="min-w-0 rounded-card border border-line bg-panel p-5"
-            key={example.name}
-          >
-            <h3 className="text-base font-semibold text-ink">{example.name}</h3>
-            <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 text-sm [&>div]:min-w-0">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
-                  Input
-                </dt>
-                <dd className="mt-2 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas p-3 font-mono leading-6 text-ink-muted">
-                  {example.input}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
-                  Output
-                </dt>
-                <dd className="mt-2 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas p-3 font-mono leading-6 text-ink-muted">
-                  {example.output}
-                </dd>
-              </div>
+          <article className="card min-w-0 p-5" key={example.name}>
+            <h3 className="text-base font-medium">{example.name}</h3>
+            <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 text-sm sm:grid-cols-2 [&>div]:min-w-0">
+              {[
+                { label: "Input", value: example.input },
+                { label: "Output", value: example.output },
+              ].map((part) => (
+                <div key={part.label}>
+                  <dt className="text-ink-subtle">{part.label}</dt>
+                  <dd className="mt-2 rounded-control bg-canvas p-4 font-mono leading-6 wrap-anywhere whitespace-pre-wrap">
+                    {part.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </article>
         ))}

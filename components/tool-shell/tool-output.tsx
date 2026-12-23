@@ -20,13 +20,13 @@ export function ToolOutput({
   return (
     <section aria-labelledby={`${id}-label`} className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold text-ink" id={`${id}-label`}>
+        <div className="min-w-0">
+          <h3 className="content-title" id={`${id}-label`}>
             {label}
           </h3>
           {description ? (
             <p
-              className="mt-1 text-xs leading-5 text-ink-subtle"
+              className="mt-1 text-sm leading-5 text-ink-muted"
               id={`${id}-description`}
             >
               {description}

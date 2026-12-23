@@ -1,10 +1,9 @@
+import { ALL_CATEGORIES } from "./constants";
 import type {
   CatalogSearchIndex,
   ToolDefinition,
   ToolSearchItem,
 } from "./types";
-
-export const ALL_CATEGORIES = "all" as const;
 
 export interface ToolSearchOptions {
   readonly category?: string;
@@ -41,7 +40,8 @@ export function isCatalogSearchIndex(
         ) &&
         Array.isArray(tool.aliases) &&
         tool.aliases.every((alias: unknown) => typeof alias === "string") &&
-        Number.isInteger(tool.searchWeight)
+        Number.isInteger(tool.searchWeight) &&
+        typeof tool.icon === "string"
       );
     })
   );
@@ -63,6 +63,7 @@ export function createToolSearchItems(
       keywords,
       aliases,
       searchWeight,
+      icon,
     }) => ({
       slug,
       name,
@@ -71,8 +72,79 @@ export function createToolSearchItems(
       keywords,
       aliases,
       searchWeight,
+      icon,
     }),
   );
+}
+
+// Words people type around the job itself. They only count when nothing else is
+// left, so "how to merge a pdf" finds the same tools as "merge pdf".
+const fillerWords = new Set(
+  "a an and any for free from how i in into my of on online the to tool with".split(
+    " ",
+  ),
+);
+
+function getSearchTokens(normalizedQuery: string) {
+  const tokens = normalizedQuery.split(" ").filter(Boolean);
+  const meaningful = tokens.filter((token) => !fillerWords.has(token));
+  return meaningful.length > 0 ? meaningful : tokens;
+}
+
+/** Edit distance with swapped neighbours as one edit; stops above `limit`. */
+export function getEditDistance(left: string, right: string, limit: number) {
+  if (Math.abs(left.length - right.length) > limit) return limit + 1;
+  let beforePrevious: number[] = [];
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let row = 1; row <= left.length; row += 1) {
+    const current = [row];
+    for (let column = 1; column <= right.length; column += 1) {
+      const same = left[row - 1] === right[column - 1];
+      let distance = Math.min(
+        previous[column]! + 1,
+        current[column - 1]! + 1,
+        previous[column - 1]! + (same ? 0 : 1),
+      );
+      if (
+        row > 1 &&
+        column > 1 &&
+        left[row - 1] === right[column - 2] &&
+        left[row - 2] === right[column - 1]
+      ) {
+        distance = Math.min(distance, beforePrevious[column - 2]! + 1);
+      }
+      current.push(distance);
+    }
+    if (Math.min(...current) > limit) return limit + 1;
+    beforePrevious = previous;
+    previous = current;
+  }
+  return previous[right.length]!;
+}
+
+/** Score for a query with typing mistakes, or -1 when a word is too far off. */
+function scoreTypos(tool: ToolSearchItem, normalizedQuery: string) {
+  const words = [tool.name, ...tool.aliases, ...tool.keywords].flatMap(
+    (value) => normalizeSearchText(value).split(/[^\p{L}\p{N}]+/u),
+  );
+  let edits = 0;
+  for (const token of getSearchTokens(normalizedQuery)) {
+    const limit = token.length < 4 ? 0 : token.length < 8 ? 1 : 2;
+    let best = limit + 1;
+    for (const word of words) {
+      if (word.includes(token)) best = 0;
+      if (best === 0) break;
+      best = Math.min(
+        best,
+        getEditDistance(token, word, limit),
+        // Someone may still be typing the rest of the word.
+        getEditDistance(token, word.slice(0, token.length), limit),
+      );
+    }
+    if (best > limit) return -1;
+    edits += best;
+  }
+  return Math.max(0, tool.searchWeight - edits * 10);
 }
 
 function fieldScore(value: string, query: string, weights: readonly number[]) {
@@ -87,7 +159,7 @@ export function scoreToolSearch(tool: ToolSearchItem, query: string) {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) return tool.searchWeight;
 
-  const tokens = normalizedQuery.split(" ");
+  const tokens = getSearchTokens(normalizedQuery);
   const searchableValues = [tool.name, ...tool.aliases, ...tool.keywords];
   if (
     !tokens.every((token) =>
@@ -123,20 +195,24 @@ export function searchTools<T extends ToolSearchItem>(
   options: ToolSearchOptions = {},
 ): T[] {
   const normalizedQuery = normalizeSearchText(query);
-  const category = options.category;
-  const ranked = tools
-    .filter(
-      (tool) =>
-        !category || category === ALL_CATEGORIES || tool.category === category,
-    )
-    .map((tool, index) => ({
-      index,
-      score: scoreToolSearch(tool, normalizedQuery),
-      tool,
-    }))
-    .filter(({ score }) => score >= 0)
-    .sort((left, right) => right.score - left.score || left.index - right.index)
-    .map(({ tool }) => tool);
+  const { category } = options;
+  const candidates = tools.filter(
+    (tool) =>
+      !category || category === ALL_CATEGORIES || tool.category === category,
+  );
+  const rank = (score: (tool: T) => number) =>
+    candidates
+      .map((tool, index) => ({ index, score: score(tool), tool }))
+      .filter((result) => result.score >= 0)
+      .sort(
+        (left, right) => right.score - left.score || left.index - right.index,
+      )
+      .map(({ tool }) => tool);
+
+  // Correct spelling always wins; near matches only fill an empty result.
+  let ranked = rank((tool) => scoreToolSearch(tool, normalizedQuery));
+  if (ranked.length === 0 && normalizedQuery)
+    ranked = rank((tool) => scoreTypos(tool, normalizedQuery));
 
   return options.limit === undefined ? ranked : ranked.slice(0, options.limit);
 }

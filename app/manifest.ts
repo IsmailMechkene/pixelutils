@@ -1,14 +1,17 @@
 import type { MetadataRoute } from "next";
 
+import { brand } from "@/lib/ui/brand";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "PixelUtils",
     short_name: "PixelUtils",
-    description: "Fast, private browser tools with no account required.",
+    description:
+      "Free online tools for files, text and code that run on your device.",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf9f7",
-    theme_color: "#3a31e7",
+    background_color: brand.canvas,
+    theme_color: brand.canvas,
     icons: [
       {
         src: "/icon.svg",

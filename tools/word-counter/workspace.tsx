@@ -32,7 +32,7 @@ export default function WordCounterWorkspace({ slug }: { slug: string }) {
   return (
     <div>
       <TextInputPanel
-        description="Counts update locally as you type. Emoji count as Unicode characters, not words."
+        description="Counts update as you type."
         id="word-counter-input"
         label="Text to count"
         monospace={false}
@@ -41,7 +41,7 @@ export default function WordCounterWorkspace({ slug }: { slug: string }) {
         rows={10}
         value={input}
       />
-      <div className="mt-3 border-t border-line pt-3">
+      <div className="action-bar">
         <ToolActions label="Input actions">
           <SampleButton
             onSample={() => {
@@ -60,10 +60,7 @@ export default function WordCounterWorkspace({ slug }: { slug: string }) {
       </div>
       <section aria-labelledby="count-results-title" className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3
-            className="text-sm font-semibold text-ink"
-            id="count-results-title"
-          >
+          <h3 className="content-title" id="count-results-title">
             Text counts
           </h3>
           <ToolActions label="Count export actions">
@@ -86,15 +83,13 @@ export default function WordCounterWorkspace({ slug }: { slug: string }) {
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {metrics.map(([label, value]) => (
             <div
-              className="rounded-card border border-line bg-canvas p-4"
+              className="rounded-field bg-canvas p-4 first:bg-mint first:text-mint-ink max-sm:first:col-span-2"
               key={label}
             >
-              <div className="text-2xl font-semibold tabular-nums text-ink">
+              <div className="text-title font-medium tabular-nums">
                 {value.toLocaleString()}
               </div>
-              <div className="mt-1 text-xs leading-5 text-ink-subtle">
-                {label}
-              </div>
+              <div className="mt-1 text-sm leading-5">{label}</div>
             </div>
           ))}
         </div>

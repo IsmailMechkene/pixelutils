@@ -49,10 +49,9 @@ export function ToolHistory({
 
   if (!enabled) {
     return (
-      <aside className="rounded-card border border-line bg-panel-muted p-4 text-sm leading-6 text-ink-muted">
-        Local tool history is off for this sensitive tool. Inputs and outputs
-        are never stored here.
-      </aside>
+      <p className="text-sm leading-6 text-ink-muted">
+        Activity history is off for this tool. Nothing you enter is stored.
+      </p>
     );
   }
 
@@ -62,13 +61,10 @@ export function ToolHistory({
     <section aria-labelledby="tool-history-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2
-            className="text-lg font-semibold text-ink"
-            id="tool-history-title"
-          >
+          <h2 className="content-title" id="tool-history-title">
             Activity on this device
           </h2>
-          <p className="mt-1 text-xs leading-5 text-ink-subtle">
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
             Latest {TOOL_HISTORY_LIMIT} actions at most. Tool content is never
             stored.
           </p>
@@ -80,18 +76,18 @@ export function ToolHistory({
       </div>
       <ol
         aria-label="Recent activity"
-        className="search-results-scrollbar mt-4 max-h-72 divide-y divide-line overflow-y-auto overscroll-contain rounded-card border border-line bg-panel px-4"
+        className="grouped-list mt-4 max-h-72 overflow-y-auto overscroll-contain"
       >
         {entries.map((entry, index) => (
           <li
-            className="flex items-center justify-between gap-4 py-3 text-sm"
+            className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm"
             key={`${entry.timestamp}-${entry.action}-${index}`}
           >
             <span className="font-medium text-ink">
               {actionLabels[entry.action]}
             </span>
             <time
-              className="shrink-0 text-xs text-ink-subtle"
+              className="shrink-0 text-ink-subtle"
               dateTime={entry.timestamp}
             >
               {new Intl.DateTimeFormat(undefined, {

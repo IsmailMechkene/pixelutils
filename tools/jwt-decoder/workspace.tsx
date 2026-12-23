@@ -10,6 +10,7 @@ import {
   TextInputPanel,
   TextOutputPanel,
   ToolActions,
+  ToolNotice,
 } from "@/components/tool-shell";
 
 import { decodeJwt } from "./logic";
@@ -50,15 +51,15 @@ export default function JwtDecoderWorkspace() {
         decode();
       }}
     >
-      <div className="rounded-card border border-[var(--danger-line)] bg-[var(--danger-soft)] px-4 py-3 text-sm leading-6 text-ink">
-        <strong>Decoding does not verify the signature.</strong> Treat every
-        claim as untrusted until a trusted system verifies the token.
-      </div>
+      <ToolNotice title="Decoding does not verify the signature" tone="warning">
+        Treat every claim as untrusted until a trusted system has checked the
+        token.
+      </ToolNotice>
       <div className="mt-5">
         <TextInputPanel
           id="jwt-input"
           label="JWT"
-          description="The token stays in memory only. It is not requested, uploaded, logged, or saved to history."
+          description="The token stays in memory and is never saved."
           error={error}
           onChange={(value) => {
             setInput(value);
@@ -69,18 +70,13 @@ export default function JwtDecoderWorkspace() {
           value={input}
         />
       </div>
-      <div className="mt-5 border-t border-line pt-4">
+      <div className="action-bar">
         <ToolActions>
-          <ActionButton
-            disabled={!input}
-            icon="scan-search"
-            tone="primary"
-            type="submit"
-          >
+          <ActionButton disabled={!input} tone="primary" type="submit">
             Decode JWT
           </ActionButton>
           <SampleButton
-            label="Use safe sample"
+            label="Sample"
             onSample={() => {
               setInput(
                 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vLXVzZXIiLCJyb2xlIjoicmVhZGVyIn0.not-a-real-signature",
@@ -94,7 +90,7 @@ export default function JwtDecoderWorkspace() {
           <ClearButton disabled={!input && !header} onClear={clear} />
         </ToolActions>
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="workspace-split mt-8">
         <TextOutputPanel
           id="jwt-header"
           label="Header"

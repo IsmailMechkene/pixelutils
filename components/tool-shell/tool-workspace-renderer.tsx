@@ -1,31 +1,24 @@
-import { toolWorkspaceLoaders } from "@/tools/workspace-registry";
+"use client";
+
 import { ToolAnalyticsBoundary } from "@/components/analytics/tool-analytics-boundary";
 import { analyticsConfig } from "@/lib/analytics/config";
 import type { ToolSlug } from "@/lib/catalog/registry";
 import type { CategorySlug } from "@/lib/catalog/types";
+import { toolWorkspaces } from "@/tools/workspace-registry";
 
-// This resolver is a Server Component. The 500-tool loader manifest therefore
-// stays out of the browser; only the selected client workspace reference is
-// sent in the route payload.
-export async function ToolWorkspaceRenderer({
+/**
+ * Shows the workspace of one tool. This is a Client Component because Next.js
+ * splits dynamic imports into separate scripts only from there. The workspace
+ * is still rendered into the static HTML.
+ */
+export function ToolWorkspaceRenderer({
   slug,
   category,
 }: {
   slug: ToolSlug;
   category: CategorySlug;
 }) {
-  const loader = toolWorkspaceLoaders[slug];
-
-  if (!loader) {
-    return (
-      <p className="text-sm leading-6 text-ink-muted" role="alert">
-        This tool workspace is not available. Published tools must register a
-        lazy workspace loader.
-      </p>
-    );
-  }
-
-  const { default: Workspace } = await loader();
+  const Workspace = toolWorkspaces[slug];
   if (analyticsConfig.enabled) {
     return (
       <ToolAnalyticsBoundary category={category} toolSlug={slug}>

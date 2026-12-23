@@ -13,8 +13,7 @@ import {
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Select } from "@/components/ui/select";
 import { formatFileSize } from "@/lib/file-tools/format";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
@@ -30,13 +29,21 @@ import {
 import { createPdfFromImages } from "./pdf";
 
 const pageSizeOptions = [
-  { value: "auto", label: "Auto / fit image", description: "Each page matches its image." },
+  {
+    value: "auto",
+    label: "Auto / fit image",
+    description: "Each page matches its image.",
+  },
   { value: "a4", label: "A4", description: "International standard paper." },
   { value: "letter", label: "Letter", description: "US Letter paper." },
 ] as const;
 
 const orientationOptions = [
-  { value: "auto", label: "Auto", description: "Choose orientation per image." },
+  {
+    value: "auto",
+    label: "Auto",
+    description: "Choose orientation per image.",
+  },
   { value: "portrait", label: "Portrait" },
   { value: "landscape", label: "Landscape" },
 ] as const;
@@ -99,10 +106,9 @@ export default function ImagesToPdfWorkspace({ slug }: { slug: string }) {
     setMargin("small");
   }
 
-  function changeOption<T extends PdfImagePageSize | PdfImageOrientation | PdfImageMargin>(
-    setValue: (value: T) => void,
-    value: T,
-  ) {
+  function changeOption<
+    T extends PdfImagePageSize | PdfImageOrientation | PdfImageMargin,
+  >(setValue: (value: T) => void, value: T) {
     setValue(value);
     clearResult();
     setError("");
@@ -120,7 +126,9 @@ export default function ImagesToPdfWorkspace({ slug }: { slug: string }) {
         orientation,
         margin,
       });
-      const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      const blob = new Blob([new Uint8Array(bytes)], {
+        type: "application/pdf",
+      });
       setResult({
         blob,
         filename: "images.pdf",
@@ -128,7 +136,12 @@ export default function ImagesToPdfWorkspace({ slug }: { slug: string }) {
         summary: `${files.length} ${files.length === 1 ? "image" : "images"} added as ${files.length} PDF ${files.length === 1 ? "page" : "pages"}.`,
         before: [
           { label: "Images", value: String(files.length) },
-          { label: "Total size", value: formatFileSize(files.reduce((total, file) => total + file.size, 0)) },
+          {
+            label: "Total size",
+            value: formatFileSize(
+              files.reduce((total, file) => total + file.size, 0),
+            ),
+          },
         ],
         after: [
           { label: "PDF size", value: formatFileSize(blob.size) },
@@ -160,46 +173,90 @@ export default function ImagesToPdfWorkspace({ slug }: { slug: string }) {
         expectedOutput="One PDF containing your selected images."
         showList={false}
       />
-      <div className="mt-4">
-        <ToolNotice title="Private by design" tone="info">
-          Your images stay on your device. The PDF is created locally in your browser.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {files.length ? (
         <section aria-labelledby="images-to-pdf-files-title" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-bold text-ink" id="images-to-pdf-files-title">Images in PDF order</h2>
-            <p className="text-xs text-ink-subtle">{files.length} {files.length === 1 ? "image" : "images"} · {formatFileSize(totalSize)}</p>
+            <h2 className="content-title" id="images-to-pdf-files-title">
+              Images in PDF order
+            </h2>
+            <p className="text-sm text-ink-muted">
+              {files.length} {files.length === 1 ? "image" : "images"} ·{" "}
+              {formatFileSize(totalSize)}
+            </p>
           </div>
-          <p className="mt-1 text-xs leading-5 text-ink-subtle">Drag to reorder with a mouse, or use the move buttons on any device. Each image becomes one PDF page.</p>
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
+            Use the arrows to change the order, or drag the rows.
+          </p>
           <ReorderableFileList
             disabled={isBusy}
             fileDetails={(file) => `Image · ${formatFileSize(file.size)}`}
             files={files}
             onFilesChange={changeFiles}
             renderPreview={(file, index) => (
-              <img alt="" className="size-12 shrink-0 rounded-control border border-line bg-panel object-cover" src={previews[index]} />
+              <img
+                alt=""
+                className="size-12 shrink-0 rounded-small bg-panel object-cover"
+                src={previews[index]}
+              />
             )}
           />
 
-          <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
-            <CustomSelect id="images-to-pdf-page-size" label="Page size" onChange={(value) => changeOption(setPageSize, value)} options={pageSizeOptions} value={pageSize} />
-            <CustomSelect id="images-to-pdf-orientation" label="Orientation" onChange={(value) => changeOption(setOrientation, value)} options={orientationOptions} value={orientation} />
-            <CustomSelect id="images-to-pdf-margin" label="Margin" onChange={(value) => changeOption(setMargin, value)} options={marginOptions} value={margin} />
+          <div className="mt-6 grid gap-5 sm:grid-cols-3">
+            <Select
+              id="images-to-pdf-page-size"
+              label="Page size"
+              onChange={(value) => changeOption(setPageSize, value)}
+              options={pageSizeOptions}
+              value={pageSize}
+            />
+            <Select
+              id="images-to-pdf-orientation"
+              label="Orientation"
+              onChange={(value) => changeOption(setOrientation, value)}
+              options={orientationOptions}
+              value={orientation}
+            />
+            <Select
+              id="images-to-pdf-margin"
+              label="Margin"
+              onChange={(value) => changeOption(setMargin, value)}
+              options={marginOptions}
+              value={margin}
+            />
           </div>
-          {pageSize === "auto" ? <p className="mt-3 text-xs leading-5 text-ink-subtle">Auto pages fit each image exactly. Orientation only applies to A4 and Letter pages.</p> : null}
-          <div className="mt-5 border-t border-line pt-4">
+          {pageSize === "auto" ? (
+            <p className="mt-3 text-sm leading-6 text-ink-muted">
+              Auto pages fit each image exactly. Orientation only applies to A4
+              and Letter pages.
+            </p>
+          ) : null}
+          <div className="action-bar">
             <ToolActions label="Images to PDF actions">
-              <ActionButton disabled={isBusy || !files.length} icon="file" onClick={createPdf} tone="primary">Create PDF</ActionButton>
+              <ActionButton
+                disabled={isBusy || !files.length}
+                onClick={createPdf}
+                tone="primary"
+              >
+                Create PDF
+              </ActionButton>
               <ClearButton disabled={isBusy} onClear={clearAll} />
             </ToolActions>
           </div>
         </section>
       ) : null}
 
-      {result ? <FileResult analyticsKind="document" downloadTone="primary" onClear={clearAll} onDownloaded={() => recordToolHistory(slug, "downloaded", { sensitive: false })} result={result} /> : null}
+      {result ? (
+        <FileResult
+          analyticsKind="document"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
+      ) : null}
     </div>
   );
 }

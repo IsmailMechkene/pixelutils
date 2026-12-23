@@ -18,6 +18,11 @@ export const categoryRegistry = [
       "Use formatters when you need readable structure, minifiers when payload size matters, and generators when you need standards-compliant values for development or testing.",
     icon: "code-2",
     order: 3,
+    seo: {
+      title: "Free Developer Tools: JSON, CSV, YAML, UUID",
+      description:
+        "Format, validate, minify and convert JSON, CSV, YAML and XML, or generate UUIDs. Free developer tools that keep the data you paste in your browser.",
+    },
   },
   {
     slug: "text",
@@ -29,6 +34,11 @@ export const categoryRegistry = [
       "Choose a counter to measure existing copy, a converter to reshape capitalization, or a cleanup tool to normalize lists without uploading the text.",
     icon: "type",
     order: 4,
+    seo: {
+      title: "Free Online Text Tools: Count, Clean, Convert",
+      description:
+        "Count words and characters, change letter case, clean up spacing and remove duplicate lines. Free text tools that run in your browser with no sign-up.",
+    },
   },
   {
     slug: "encoding",
@@ -40,6 +50,11 @@ export const categoryRegistry = [
       "Base64 is useful for representing binary-safe text, while URL encoding is designed for query values, path segments, and complete web addresses.",
     icon: "binary",
     order: 9,
+    seo: {
+      title: "Free Encoding Tools: Base64 and URL Encoder",
+      description:
+        "Encode and decode Base64 text and percent-encoded URLs, with correct Unicode handling and clear errors. Free encoding tools that never upload your text.",
+    },
   },
   {
     slug: "web",
@@ -48,9 +63,14 @@ export const categoryRegistry = [
     description:
       "Local utilities for HTML and Markdown workflows with careful output handling and sanitization.",
     selectionGuide:
-      "Use escaping for literal HTML characters, formatting for readable markup, and the sanitized previewer when you need to review Markdown output safely.",
+      "Use the HTML formatter to make markup readable, the Markdown previewer to check how a document will look, and the URL parser to read or change the parameters in a link.",
     icon: "globe-2",
     order: 10,
+    seo: {
+      title: "Free Web Tools: HTML, Markdown and URLs",
+      description:
+        "Format HTML, preview Markdown safely and take URLs apart to edit their query strings. Free web tools for site owners and developers, all in your browser.",
+    },
   },
   {
     slug: "image",
@@ -62,6 +82,11 @@ export const categoryRegistry = [
       "Start with the result you need: create a QR code, convert or resize an image, crop it for a layout, compress its file size, or create a new export without copying its original metadata containers.",
     icon: "image",
     order: 1,
+    seo: {
+      title: "Free Image Tools: Compress, Resize, Convert",
+      description:
+        "Compress, resize, crop, rotate and convert PNG, JPG and WebP images, or remove their metadata. Free image tools that never upload your photos.",
+    },
   },
   {
     slug: "security",
@@ -73,10 +98,16 @@ export const categoryRegistry = [
       "Generate new secrets with cryptographic browser APIs, create one-way digests with the hash tool, and treat decoded tokens as unverified data until a trusted system checks them.",
     icon: "shield-check",
     order: 8,
+    seo: {
+      title: "Free Security Tools: Passwords and Hashes",
+      description:
+        "Generate strong random passwords and create SHA hashes without sending anything to a server. Free security tools built on your browser's cryptography.",
+    },
   },
   {
     slug: "date-time",
     name: "Date & Time",
+    collectionName: "Date and time tools",
     shortDescription: "Convert dates, timestamps, and durations.",
     description:
       "Accurate date and time utilities that explain time zones, units, and calendar assumptions.",
@@ -84,10 +115,16 @@ export const categoryRegistry = [
       "Use timestamp conversion for exact instants and units; use calendar-based calculators when years, months, leap days, and date-only comparisons matter.",
     icon: "clock-3",
     order: 11,
+    seo: {
+      title: "Free Date and Time Tools: Age, Days, Unix Time",
+      description:
+        "Work out an exact age, count the days between two dates or convert Unix timestamps. Free date and time tools that explain time zones and leap days.",
+    },
   },
   {
     slug: "calculators",
     name: "Calculators",
+    collectionName: "Calculators",
     shortDescription: "Solve everyday calculations without clutter.",
     description:
       "Clear calculators for common questions, with visible formulas and careful edge-case handling.",
@@ -95,43 +132,65 @@ export const categoryRegistry = [
       "Pick the calculator that matches the question rather than adapting your numbers to a generic form. Each tool labels its assumptions and invalid cases.",
     icon: "calculator",
     order: 6,
+    seo: {
+      title: "Free Online Calculators: Percentages, Discounts",
+      description:
+        "Work out percentages, percentage change, discounts and sale prices in a few taps. Free online calculators with clear labels, no sign-up and no clutter.",
+    },
   },
   {
     slug: "color-design",
     name: "Color & Design",
+    collectionName: "Color and design tools",
     shortDescription: "Convert colors and prepare visual assets.",
     description:
       "Practical visual utilities with accessible output and local browser processing.",
     selectionGuide:
-      "Use color conversion to move between HEX, RGB, and HSL while keeping the same visual color, including supported alpha values.",
+      "Use the color converter to move between HEX, RGB, and HSL without changing how the color looks, including its transparency. Use the contrast checker before you put text on a background, so people with low vision can read it.",
     icon: "palette",
     order: 7,
+    seo: {
+      title: "Free Color Tools: Converter and Contrast Checker",
+      description:
+        "Convert colors between HEX, RGB and HSL and check text contrast against WCAG AA. Free color tools for designers and developers, right in your browser.",
+    },
   },
   {
     slug: "pdf",
     name: "PDF",
-    shortDescription: "Combine and prepare PDFs locally in your browser.",
+    shortDescription: "Merge, split, rotate, and convert PDFs.",
     description:
-      "Private PDF utilities for combining and reorganizing documents without uploading them to a server.",
+      "Merge, split, rotate and convert PDFs without uploading them to a server.",
     selectionGuide:
-      "Choose Merge PDF to combine documents in a specific order. Future PDF tools will split, rotate, reorder, and create PDFs from images using the same local document engine.",
+      "Use Merge PDF to combine documents in a set order and Split PDF to pull pages out. Reorder and Rotate fixes scans that came out sideways or in the wrong order. Images to PDF turns photos into one document, and PDF to Images does the reverse.",
     icon: "file-text",
     order: 2,
+    seo: {
+      title: "Free PDF Tools: Merge, Split, Rotate, Convert",
+      description:
+        "Merge, split, rotate and reorder PDF pages, or convert between PDF and images. Free PDF tools that work on your device, with no upload or watermark.",
+    },
   },
   {
     slug: "video",
     name: "Video",
-    shortDescription: "Convert compatible videos locally in your browser.",
+    shortDescription: "Compress videos and convert MKV to MP4.",
     description:
       "Private browser-based video tools for common file conversions, with clear compatibility and size limits.",
     selectionGuide:
-      "Start with MKV to MP4 when you need a more widely supported container. The tool first preserves compatible audio and video streams, then only offers re-encoding when it is needed.",
+      "Use MKV to MP4 when a phone, TV or editor refuses your file. It keeps the original video and audio when they are compatible and only offers re-encoding when it is needed. Use the Video Compressor when the file plays fine but is too large to send.",
     icon: "video",
     order: 5,
+    seo: {
+      title: "Free Video Tools: Compress and Convert to MP4",
+      description:
+        "Compress videos and convert MKV to MP4 without uploading them. Free video tools that run in your browser, with clear size and compatibility limits.",
+    },
   },
   {
     slug: "email",
     name: "Email Files",
+    collectionName: "Email file tools",
     shortDescription: "Open email attachments your mail app cannot read.",
     description:
       "Private tools for opening email files that arrive in a format your phone, Mac, or webmail does not understand.",
@@ -139,6 +198,11 @@ export const categoryRegistry = [
       "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. It unpacks the original documents and message text on your device.",
     icon: "mail",
     order: 12,
+    seo: {
+      title: "Open Email Files Online: winmail.dat and More",
+      description:
+        "Open winmail.dat attachments and get the original files and message back on any device. Free email file tools that never upload your mail.",
+    },
   },
 ] as const satisfies readonly CategoryDefinition[];
 
@@ -271,7 +335,12 @@ export const toolRegistry = [
     keywords: ["Base64", "encode", "decode", "UTF-8"],
     aliases: ["Base64 converter", "text to Base64", "Base64 to text"],
     icon: "binary",
-    relatedTools: ["url-encoder-decoder", "json-formatter", "json-minifier"],
+    relatedTools: [
+      "url-encoder-decoder",
+      "json-formatter",
+      "json-minifier",
+      "winmail-dat-opener",
+    ],
     featured: true,
     searchWeight: 96,
     popularRank: 2,
@@ -823,6 +892,38 @@ export const popularTools = homepageQuickStartToolSlugs.flatMap((slug) => {
   const tool = publishedToolsBySlug.get(slug);
   return tool ? [tool] : [];
 });
+
+const largestSiblingList = 8;
+
+/**
+ * Other tools of the same category for the side column of a tool page. Each
+ * list starts after the tool itself and wraps around, so that every tool in a
+ * large category is linked from the same number of pages.
+ */
+export function getCategorySiblings(tool: RegisteredTool) {
+  const tools = getToolsForCategory(tool.category);
+  const position = tools.findIndex((candidate) => candidate.slug === tool.slug);
+  const related = new Set<string>(tool.relatedTools);
+  return [...tools.slice(position + 1), ...tools.slice(0, position)]
+    .filter((candidate) => !related.has(candidate.slug))
+    .slice(0, largestSiblingList);
+}
+
+export function getCollectionName(
+  category: Pick<CategoryDefinition, "name" | "collectionName">,
+) {
+  return category.collectionName ?? `${category.name} tools`;
+}
+
+/** The collection name in the middle of a sentence: "PDF tools", "image tools". */
+export function getCollectionPhrase(
+  category: Pick<CategoryDefinition, "name" | "collectionName">,
+) {
+  const name = getCollectionName(category);
+  return /^[A-Z]{2}/.test(name)
+    ? name
+    : name.charAt(0).toLowerCase() + name.slice(1);
+}
 
 export function findCategory(slug: string) {
   return categoriesBySlug.get(

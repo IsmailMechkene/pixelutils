@@ -9,7 +9,7 @@ export const metadata: Metadata = createPageMetadata(staticPageSeo.privacy);
 export default function PrivacyPage() {
   return (
     <TrustPageLayout
-      eyebrow="Privacy"
+      name="Privacy"
       sections={[
         { id: "plain-answer", label: "Plain answer" },
         { id: "tool-processing", label: "Tool processing" },
@@ -20,12 +20,17 @@ export default function PrivacyPage() {
         { id: "changes", label: "Changes" },
       ]}
       summary="PixelUtils is built so ordinary tool input can stay in your browser. This page explains what the current application stores, what it does not send, and what may change only with a policy update."
-      title="Your work should remain yours."
+      title={
+        <>
+          <span className="tone-muted">Your work</span> should remain yours
+        </>
+      }
       updated="7 August 2026"
     >
       <section id="plain-answer">
-        <p className="section-eyebrow">01 / Plain answer</p>
-        <h2 className="content-title">No account. No input upload by default.</h2>
+        <h2 className="content-title">
+          No account. No input upload by default.
+        </h2>
         <p className="mt-3">
           PixelUtils does not ask you to create an account to use its published
           tools. The current application has no server endpoint for processing
@@ -34,20 +39,20 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="tool-processing">
-        <p className="section-eyebrow">02 / Tool processing</p>
-        <h2 className="content-title">Processing stays close to your device.</h2>
+      <section id="tool-processing">
+        <h2 className="content-title">
+          Processing stays close to your device.
+        </h2>
         <p className="mt-3">
           Published tools are designed to process input in the browser whenever
           technically possible. Formatting, conversion, generation, and similar
           work happen in the browser tab rather than being sent to PixelUtils.
-          Browser extensions, downloads, or other software you choose to use
-          are outside PixelUtils&apos;s control and may have their own policies.
+          Browser extensions, downloads, or other software you choose to use are
+          outside PixelUtils&apos;s control and may have their own policies.
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="local-storage">
-        <p className="section-eyebrow">03 / Local storage</p>
+      <section id="local-storage">
         <h2 className="content-title">Small preferences, stored locally.</h2>
         <p className="mt-3">
           Your browser may store a theme preference, favorite and recently used
@@ -55,13 +60,15 @@ export default function PrivacyPage() {
           Search history can be cleared inside search. Optional activity history
           contains only fixed action labels and timestamps, never tool input or
           output, and is disabled by default for sensitive tools. You can remove
-          this information at any time through your browser&apos;s site-data controls.
+          this information at any time through your browser&apos;s site-data
+          controls.
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="analytics">
-        <p className="section-eyebrow">04 / Analytics</p>
-        <h2 className="content-title">Not enabled in the current application.</h2>
+      <section id="analytics">
+        <h2 className="content-title">
+          Not enabled in the current application.
+        </h2>
         <p className="mt-3">
           No analytics provider is installed or configured. The analytics
           interface is disabled during local development and makes no requests
@@ -77,9 +84,10 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="advertising">
-        <p className="section-eyebrow">05 / Advertising</p>
-        <h2 className="content-title">No provider code or reserved ad space today.</h2>
+      <section id="advertising">
+        <h2 className="content-title">
+          No provider code or reserved ad space today.
+        </h2>
         <p className="mt-3">
           Advertising and advertising-provider code are not enabled in the
           current application. Disabled ad slots render nothing and reserve no
@@ -90,9 +98,10 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="hosting">
-        <p className="section-eyebrow">06 / Hosting</p>
-        <h2 className="content-title">Ordinary requests still reach the host.</h2>
+      <section id="hosting">
+        <h2 className="content-title">
+          Ordinary requests still reach the host.
+        </h2>
         <p className="mt-3">
           Like any website, the hosting platform may process ordinary request
           data such as an IP address, requested path, user agent, and timestamp
@@ -101,9 +110,10 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="border-t border-line pt-8" id="changes">
-        <p className="section-eyebrow">07 / Changes</p>
-        <h2 className="content-title">Material changes will be visible here.</h2>
+      <section id="changes">
+        <h2 className="content-title">
+          Material changes will be visible here.
+        </h2>
         <p className="mt-3">
           If a new tool needs a different processing boundary, or analytics or
           advertising is enabled, this page will be updated before that change

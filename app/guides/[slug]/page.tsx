@@ -2,12 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GuidePageLayout } from "@/components/content/guide-page-layout";
+import { StepList } from "@/components/content/step-list";
 import { JsonLd } from "@/components/seo/json-ld";
 import { findTool } from "@/lib/catalog/registry";
 import type { ToolDefinition } from "@/lib/catalog/types";
-import { findGuide, getRelatedGuides, publishedGuides } from "@/lib/guides/registry";
+import {
+  findGuide,
+  getRelatedGuides,
+  publishedGuides,
+} from "@/lib/guides/registry";
 import { createGuideMetadata } from "@/lib/seo/metadata";
-import { createGuideArticleData, createGuideBreadcrumbData } from "@/lib/seo/structured-data";
+import {
+  createGuideArticleData,
+  createGuideBreadcrumbData,
+} from "@/lib/seo/structured-data";
 
 interface GuidePageProps {
   params: Promise<{ slug: string }>;
@@ -15,11 +23,26 @@ interface GuidePageProps {
 
 export const dynamicParams = false;
 
+/** Guide text marks code with backticks: "the `name` column". */
+function renderInlineCode(text: string) {
+  return text.split("`").map((part, index) =>
+    index % 2 === 1 ? (
+      <code className="font-mono text-ink" key={index}>
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function generateStaticParams() {
   return publishedGuides.map((guide) => ({ slug: guide.slug }));
 }
 
-export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: GuidePageProps): Promise<Metadata> {
   const { slug } = await params;
   const guide = findGuide(slug);
   return guide ? createGuideMetadata(guide) : {};
@@ -52,30 +75,28 @@ export default async function GuidePage({ params }: GuidePageProps) {
         relatedGuides={getRelatedGuides(guide)}
         relatedTools={relatedTools}
       >
-        {guide.sections.map((section, index) => (
+        {guide.sections.map((section) => (
           <section id={section.id} key={section.id}>
-            <p className="section-eyebrow">{String(index + 1).padStart(2, "0")} / Guide</p>
-            <h2 className="content-title mt-3">{section.heading}</h2>
-            <div className="mt-3 grid gap-3">
-              {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <h2 className="content-title">{section.heading}</h2>
+            <div className="prose-flow mt-3 grid gap-4">
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{renderInlineCode(paragraph)}</p>
+              ))}
             </div>
             {section.steps ? (
-              <ol className="mt-5 grid gap-3 border-l-2 border-accent pl-5 text-sm leading-6">
-                {section.steps.map((step, stepIndex) => (
-                  <li key={step}>
-                    <span className="mr-2 font-mono text-xs text-accent">{String(stepIndex + 1).padStart(2, "0")}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
+              <StepList className="mt-5" steps={section.steps} />
             ) : null}
             {section.codeExample ? (
-              <figure className="mt-5 overflow-hidden rounded-card border border-line bg-panel">
-                <figcaption className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 font-mono text-xs text-ink-muted">
-                  <span>{section.codeExample.label}</span>
-                  <span className="text-ink-subtle">{section.codeExample.language}</span>
+              <figure className="card mt-5 overflow-hidden">
+                <figcaption className="flex items-center justify-between gap-4 px-5 pt-4 text-sm text-ink-muted">
+                  <span className="font-medium">
+                    {section.codeExample.label}
+                  </span>
+                  <span>{section.codeExample.language}</span>
                 </figcaption>
-                <pre className="overflow-x-auto p-4 text-sm leading-6 text-ink"><code>{section.codeExample.value}</code></pre>
+                <pre className="p-5 font-mono text-sm leading-6 break-words whitespace-pre-wrap">
+                  <code>{section.codeExample.value}</code>
+                </pre>
               </figure>
             ) : null}
           </section>

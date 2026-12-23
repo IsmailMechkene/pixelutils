@@ -11,13 +11,13 @@ export function ToolWorkspace({
 }: ToolWorkspaceProps) {
   return (
     <section
-      className="workbench-panel rounded-card"
       aria-labelledby="workspace-title"
+      className="card -mx-2 p-3 sm:mx-0 sm:p-6 lg:p-8"
     >
       <h2 className="sr-only" id="workspace-title">
         {title}
       </h2>
-      <div className="p-4 sm:p-5 lg:p-6">{children}</div>
+      {children}
     </section>
   );
 }

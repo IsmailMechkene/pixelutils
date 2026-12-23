@@ -40,26 +40,27 @@ export function FilePicker({
     <div>
       <FileDropzone
         accept={accept}
+        compact={files.length > 0}
         description={description}
         disabled={disabled}
-        label={label}
+        label={
+          files.length > 0
+            ? multiple
+              ? "Add more files"
+              : "Choose another file"
+            : label
+        }
         maxSizeBytes={maxSizeBytes}
         multiple={multiple}
         onFiles={addFiles}
       />
-      {expectedOutput ? (
-        <aside
-          aria-label="Before you upload"
-          className="mt-3 rounded-control border border-line bg-panel-muted px-4 py-3"
-        >
-          <p className="mono-label text-ink-subtle">Before you upload</p>
-          <ul className="mt-2 grid gap-1 text-xs leading-5 text-ink-muted sm:grid-cols-2">
-            {description ? <li><strong className="text-ink">Accepted:</strong> {description}</li> : null}
-            {maxSizeBytes ? <li><strong className="text-ink">Limit:</strong> {formatFileSize(maxSizeBytes)} per file</li> : null}
-            <li><strong className="text-ink">Privacy:</strong> Your files stay in this browser.</li>
-            <li><strong className="text-ink">Result:</strong> {expectedOutput}</li>
-          </ul>
-        </aside>
+      {files.length === 0 && (expectedOutput || maxSizeBytes) ? (
+        <p className="mt-3 px-1 text-sm leading-6 text-ink-muted">
+          {expectedOutput ? <>You get: {expectedOutput} </> : null}
+          {maxSizeBytes ? (
+            <>Up to {formatFileSize(maxSizeBytes)} per file.</>
+          ) : null}
+        </p>
       ) : null}
       {showList ? (
         <FileList

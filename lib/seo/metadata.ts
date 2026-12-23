@@ -53,11 +53,10 @@ export function createToolMetadata(tool: ToolDefinition): Metadata {
 
 export function createCategoryMetadata(category: CategoryDefinition): Metadata {
   const canonical = `/categories/${category.slug}` as const;
-  const title = `${category.name} tools`;
 
   return createPageMetadata({
-    title,
-    description: category.description,
+    title: category.seo.title,
+    description: category.seo.description,
     canonical,
   });
 }

@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+import { brand } from "@/lib/ui/brand";
+import { LogoImage } from "@/lib/ui/logo-image";
+
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
@@ -8,27 +11,14 @@ export default function AppleIcon() {
     <div
       style={{
         alignItems: "center",
-        background: "#1a1c1b",
+        background: brand.ink,
         display: "flex",
         height: "100%",
         justifyContent: "center",
         width: "100%",
       }}
     >
-      <div style={{ display: "flex", height: 99, width: 99 }}>
-        <div
-          style={{
-            background: "#e7e5ff",
-            height: 66,
-            width: 66,
-          }}
-        />
-        <div style={{ display: "flex", flexDirection: "column", height: 99, width: 33 }}>
-          <div style={{ background: "#8f89ff", height: 33, width: 33 }} />
-          <div style={{ height: 33, width: 33 }} />
-          <div style={{ background: "#5e54ff", height: 33, width: 33 }} />
-        </div>
-      </div>
+      <LogoImage color={brand.panel} height={102} />
     </div>,
     size,
   );

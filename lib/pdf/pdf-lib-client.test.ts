@@ -16,7 +16,8 @@ it("loads the PDF engine lazily and can create a local document", async () => {
   const bytes = await document.save();
 
   expect(bytes.byteLength).toBeGreaterThan(0);
-});
+  // The first import reads the whole library, which a slow disk can stretch.
+}, 30_000);
 
 it("reorders and rotates PDF pages without rendering them", async () => {
   const { PDFDocument } = await loadPdfLib();

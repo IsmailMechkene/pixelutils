@@ -12,6 +12,8 @@ import {
   ToolActions,
 } from "@/components/tool-shell";
 import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { IconButton } from "@/components/ui/button";
+import { TextField } from "@/components/ui/fields";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import {
@@ -24,8 +26,6 @@ import {
 
 const sampleUrl =
   "https://example.com/search?tag=design&tag=tools&q=coffee%20and%20tea#results";
-const inputClass =
-  "min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-accent";
 
 export default function UrlParserQueryEditorWorkspace({
   slug,
@@ -88,37 +88,27 @@ export default function UrlParserQueryEditorWorkspace({
         parseInput();
       }}
     >
-      <ToolNotice title="Private by design" tone="info">
-        URLs are parsed and rebuilt only in your browser. They are never
-        uploaded, logged, or saved.
-      </ToolNotice>
-      <label
-        className="mt-5 grid gap-2 text-sm font-semibold text-ink"
-        htmlFor="url-parser-input"
-      >
-        Full URL
-        <input
-          aria-describedby={error ? "url-parser-error" : undefined}
-          aria-invalid={Boolean(error)}
-          className={inputClass}
-          id="url-parser-input"
-          onChange={(event) => {
-            setInput(event.target.value);
-            setError("");
-          }}
-          placeholder="https://example.com/search?tag=tools"
-          spellCheck={false}
-          value={input}
-        />
-      </label>
+      <TextField
+        errorId={error ? "url-parser-error" : undefined}
+        id="url-parser-input"
+        inputMode="url"
+        label="Full URL"
+        onChange={(value) => {
+          setInput(value);
+          setError("");
+        }}
+        placeholder="https://example.com/search?tag=tools"
+        spellCheck={false}
+        value={input}
+      />
       {error ? (
         <div className="mt-3">
           <ErrorMessage id="url-parser-error" message={error} />
         </div>
       ) : null}
-      <div className="mt-5 border-t border-line pt-4">
+      <div className="action-bar">
         <ToolActions label="URL parser actions">
-          <ActionButton icon="search" tone="primary" type="submit">
+          <ActionButton tone="primary" type="submit">
             Parse URL
           </ActionButton>
           <SampleButton
@@ -137,13 +127,10 @@ export default function UrlParserQueryEditorWorkspace({
       {parsed ? (
         <section aria-labelledby="url-components-title" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              className="text-base font-bold text-ink"
-              id="url-components-title"
-            >
+            <h2 className="content-title" id="url-components-title">
               URL components
             </h2>
-            <p className="text-xs text-ink-subtle">
+            <p className="text-sm text-ink-muted">
               {query.length}{" "}
               {query.length === 1 ? "query parameter" : "query parameters"}
             </p>
@@ -156,43 +143,20 @@ export default function UrlParserQueryEditorWorkspace({
               </ToolNotice>
             </div>
           ) : null}
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Protocol</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.protocol}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Host</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.host}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Hostname</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.hostname}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Port</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.port || "Default"}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Path</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.path}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-panel-muted p-3">
-              <dt className="mono-label text-ink-subtle">Fragment</dt>
-              <dd className="mt-1 break-words text-sm font-semibold text-ink">
-                {parsed.hash || "None"}
-              </dd>
-            </div>
+          <dl className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["Protocol", parsed.protocol],
+              ["Host", parsed.host],
+              ["Hostname", parsed.hostname],
+              ["Port", parsed.port || "Default"],
+              ["Path", parsed.path],
+              ["Fragment", parsed.hash || "None"],
+            ].map(([label, value]) => (
+              <div className="rounded-control bg-canvas px-4 py-3" key={label}>
+                <dt className="text-sm text-ink-muted">{label}</dt>
+                <dd className="text-base font-medium wrap-anywhere">{value}</dd>
+              </div>
+            ))}
           </dl>
         </section>
       ) : null}
@@ -200,117 +164,89 @@ export default function UrlParserQueryEditorWorkspace({
       {parsed ? (
         <section
           aria-labelledby="query-editor-title"
-          className="mt-6 rounded-card border border-line bg-panel-muted p-4"
+          className="inset-panel mt-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              className="text-base font-bold text-ink"
-              id="query-editor-title"
-            >
+            <h2 className="content-title" id="query-editor-title">
               Query string editor
             </h2>
-            <button
-              className="min-h-11 rounded-control border border-line bg-panel px-3 text-sm font-semibold text-ink"
+            <ActionButton
+              icon="plus"
               onClick={() => changeQuery([...query, { key: "", value: "" }])}
-              type="button"
+              tone="panel"
             >
               Add parameter
-            </button>
+            </ActionButton>
           </div>
-          <p className="mt-1 text-xs leading-5 text-ink-subtle">
-            Parameter order and duplicate keys are preserved. Rebuilding applies
-            standard URL percent-encoding.
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
+            Order and repeated keys are kept. Special characters are encoded for
+            you.
           </p>
           <div className="mt-4 grid gap-3">
             {query.length ? (
               query.map((parameter, index) => (
-                <div
-                  className="grid gap-2 rounded-control border border-line bg-panel p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
-                  key={`${index}-${parameter.key}`}
-                >
-                  <input
-                    aria-label={`Query parameter ${index + 1} key`}
-                    className={inputClass}
-                    onChange={(event) =>
-                      changeQuery(
-                        query.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, key: event.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    placeholder="Key"
-                    value={parameter.key}
-                  />
-                  <input
-                    aria-label={`Query parameter ${index + 1} value`}
-                    className={inputClass}
-                    onChange={(event) =>
-                      changeQuery(
-                        query.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, value: event.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    placeholder="Value"
-                    value={parameter.value}
-                  />
-                  <div className="flex gap-2">
-                    <button
-                      aria-label={`Move parameter ${index + 1} up`}
-                      className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink disabled:opacity-50"
+                <div className="flex flex-wrap items-center gap-2" key={index}>
+                  {(["key", "value"] as const).map((part) => (
+                    <TextField
+                      className="min-w-32 flex-1"
+                      hideLabel
+                      key={part}
+                      label={`Query parameter ${index + 1} ${part}`}
+                      onChange={(value) =>
+                        changeQuery(
+                          query.map((item, itemIndex) =>
+                            itemIndex === index
+                              ? { ...item, [part]: value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder={part === "key" ? "Key" : "Value"}
+                      value={parameter[part]}
+                    />
+                  ))}
+                  <div className="flex">
+                    <IconButton
                       disabled={index === 0}
+                      icon="arrow-up"
+                      label={`Move parameter ${index + 1} up`}
                       onClick={() =>
                         changeQuery(moveQueryParameter(query, index, index - 1))
                       }
-                      type="button"
-                    >
-                      Up
-                    </button>
-                    <button
-                      aria-label={`Move parameter ${index + 1} down`}
-                      className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink disabled:opacity-50"
+                      tone="quiet"
+                    />
+                    <IconButton
                       disabled={index === query.length - 1}
+                      icon="arrow-down"
+                      label={`Move parameter ${index + 1} down`}
                       onClick={() =>
                         changeQuery(moveQueryParameter(query, index, index + 1))
                       }
-                      type="button"
-                    >
-                      Down
-                    </button>
-                    <button
-                      aria-label={`Remove parameter ${index + 1}`}
-                      className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink"
+                      tone="quiet"
+                    />
+                    <IconButton
+                      icon="x"
+                      label={`Remove parameter ${index + 1}`}
                       onClick={() =>
                         changeQuery(
                           query.filter((_, itemIndex) => itemIndex !== index),
                         )
                       }
-                      type="button"
-                    >
-                      Remove
-                    </button>
+                      tone="quiet"
+                    />
                   </div>
                 </div>
               ))
             ) : (
-              <p className="rounded-control border border-dashed border-line p-3 text-sm text-ink-muted">
+              <p className="text-base text-ink-muted">
                 This URL has no query parameters. Add one to build a query
                 string.
               </p>
             )}
           </div>
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="action-bar">
             <ToolActions label="Query editor actions">
-              <ActionButton
-                icon="refresh-cw"
-                onClick={rebuild}
-                tone="primary"
-                type="button"
-              >
+              <ActionButton onClick={rebuild} tone="primary" type="button">
                 Rebuild URL
               </ActionButton>
             </ToolActions>

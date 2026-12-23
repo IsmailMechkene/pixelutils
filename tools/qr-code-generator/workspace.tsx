@@ -13,8 +13,9 @@ import {
   TextInputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomColorInput } from "@/components/ui/custom-color-input";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { ColorField } from "@/components/ui/color-field";
+import { NumberField } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { validateQrOptions, type QrErrorLevel } from "./logic";
@@ -80,123 +81,113 @@ export default function QrCodeGeneratorWorkspace({ slug }: { slug: string }) {
     }
   }
 
-  const controlClass =
-    "min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-sm text-ink outline-none focus:border-accent";
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         void generate();
       }}
     >
-      <TextInputPanel
-        id="qr-content"
-        label="QR code content"
-        description="Text is encoded locally and is never sent to a QR service."
-        disabled={loading}
-        error={error}
-        monospace={false}
-        onChange={(value) => {
-          setText(value);
-          setError("");
-        }}
-        placeholder="https://example.com"
-        rows={5}
-        value={text}
-      />
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="text-sm font-semibold text-ink">
-          Size (px)
-          <input
-            className={`mt-2 ${controlClass}`}
+      <div>
+        <TextInputPanel
+          id="qr-content"
+          label="QR code content"
+          description="A link, some text, or a Wi-Fi string."
+          disabled={loading}
+          error={error}
+          monospace={false}
+          onChange={(value) => {
+            setText(value);
+            setError("");
+          }}
+          placeholder="https://example.com"
+          rows={5}
+          value={text}
+        />
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <NumberField
             disabled={loading}
+            label="Size (px)"
             max={1024}
             min={128}
-            onChange={(event) => setSize(event.target.valueAsNumber)}
-            type="number"
-            value={Number.isNaN(size) ? "" : size}
+            onChange={(value) =>
+              setSize(value === "" ? Number.NaN : Number(value))
+            }
+            step={64}
+            value={size}
           />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Margin
-          <input
-            className={`mt-2 ${controlClass}`}
+          <NumberField
             disabled={loading}
+            label="Margin"
             max={10}
             min={0}
-            onChange={(event) => setMargin(event.target.valueAsNumber)}
-            type="number"
-            value={Number.isNaN(margin) ? "" : margin}
+            onChange={(value) =>
+              setMargin(value === "" ? Number.NaN : Number(value))
+            }
+            value={margin}
           />
-        </label>
-        <CustomSelect
-          disabled={loading}
-          id="qr-error-level"
-          label="Error correction"
-          onChange={setErrorLevel}
-          options={errorLevelOptions}
-          value={errorLevel}
-        />
-        <CustomColorInput
-          disabled={loading}
-          id="qr-foreground"
-          label="Foreground"
-          onChange={setDarkColor}
-          value={darkColor}
-        />
-        <CustomColorInput
-          disabled={loading}
-          id="qr-background"
-          label="Background"
-          onChange={setLightColor}
-          value={lightColor}
-        />
-      </div>
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions>
-          <ActionButton
+          <Select
             disabled={loading}
-            icon="qr-code"
-            tone="primary"
-            type="submit"
-          >
-            {loading ? "Generating…" : "Generate QR code"}
-          </ActionButton>
-          <SampleButton
+            id="qr-error-level"
+            label="Error correction"
+            onChange={setErrorLevel}
+            options={errorLevelOptions}
+            value={errorLevel}
+          />
+          <ColorField
             disabled={loading}
-            onSample={() => {
-              setText("https://example.com/tools");
-              setImageUrl("");
-              setImageBlob(undefined);
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
+            id="qr-foreground"
+            label="Foreground"
+            onChange={setDarkColor}
+            value={darkColor}
           />
-          <ClearButton
-            disabled={loading || (!text && !imageUrl)}
-            onClear={() => {
-              setText("");
-              setImageUrl("");
-              setImageBlob(undefined);
-              setError("");
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
+          <ColorField
+            disabled={loading}
+            id="qr-background"
+            label="Background"
+            onChange={setLightColor}
+            value={lightColor}
           />
-        </ToolActions>
+        </div>
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton loading={loading} tone="primary" type="submit">
+              {loading ? "Generating…" : "Generate QR code"}
+            </ActionButton>
+            <SampleButton
+              disabled={loading}
+              onSample={() => {
+                setText("https://example.com/tools");
+                setImageUrl("");
+                setImageBlob(undefined);
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
+            />
+            <ClearButton
+              disabled={loading || (!text && !imageUrl)}
+              onClear={() => {
+                setText("");
+                setImageUrl("");
+                setImageBlob(undefined);
+                setError("");
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
+        </div>
       </div>
-      <section aria-labelledby="qr-preview-label" className="mt-6">
+      <div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3
-              className="text-sm font-semibold text-ink"
-              id="qr-preview-label"
-            >
+            <h3 className="content-title" id="qr-preview-label">
               QR code preview
             </h3>
             <p
-              className="mt-1 text-xs text-ink-subtle"
+              className="mt-1 text-sm text-ink-muted"
               id="qr-preview-description"
             >
-              Scan and verify the result before sharing it.
+              Scan it once before you share it.
             </p>
           </div>
           <ToolActions label="QR output actions">
@@ -214,7 +205,7 @@ export default function QrCodeGeneratorWorkspace({ slug }: { slug: string }) {
         <div
           aria-describedby="qr-preview-description"
           aria-labelledby="qr-preview-label"
-          className="mt-3 flex min-h-72 items-center justify-center overflow-auto rounded-card border border-line-strong bg-canvas p-5"
+          className="preview-frame mt-3 min-h-80"
           role="region"
         >
           {imageUrl ? (
@@ -226,7 +217,7 @@ export default function QrCodeGeneratorWorkspace({ slug }: { slug: string }) {
               width={size}
             />
           ) : (
-            <p className="text-sm text-ink-subtle">
+            <p className="text-base text-ink-muted">
               Your QR code will appear here.
             </p>
           )}
@@ -234,7 +225,7 @@ export default function QrCodeGeneratorWorkspace({ slug }: { slug: string }) {
         <p aria-live="polite" aria-atomic="true" className="sr-only">
           {imageUrl ? "QR code preview generated." : ""}
         </p>
-      </section>
+      </div>
     </form>
   );
 }

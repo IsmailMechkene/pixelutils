@@ -39,8 +39,6 @@ describe("robots.txt policy", () => {
   it("publishes the configured sitemap URL", () => {
     const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
-    expect(robots().sitemap).toBe(
-      new URL("/sitemap.xml", siteUrl).toString(),
-    );
+    expect(robots().sitemap).toBe(new URL("/sitemap.xml", siteUrl).toString());
   });
 });

@@ -52,8 +52,8 @@ export function validateSeoCatalog(
     })),
     ...categories.map((category) => ({
       id: `category:${category.slug}`,
-      title: `${category.name} tools`,
-      description: category.description,
+      title: category.seo.title,
+      description: category.seo.description,
       canonical: `/categories/${category.slug}`,
     })),
     ...guides.map((guide) => ({

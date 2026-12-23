@@ -5,28 +5,33 @@ import type { GuideDefinition } from "@/lib/guides/types";
 
 interface GuideCardProps {
   guide: GuideDefinition;
+  headingLevel?: "h2" | "h3";
 }
 
-export function GuideCard({ guide }: GuideCardProps) {
+export function GuideCard({
+  guide,
+  headingLevel: Heading = "h3",
+}: GuideCardProps) {
   return (
-    <article className="group rounded-card border border-line bg-panel p-5 transition-colors hover:border-accent hover:bg-panel-muted sm:p-6">
-      <p className="mono-label text-accent">{guide.category}</p>
-      <h2 className="mt-4 text-xl font-semibold leading-7 tracking-tight text-ink">
-        <Link className="outline-offset-4 hover:text-accent" href={`/guides/${guide.slug}`}>
+    <Link
+      className="card pressable group flex h-full flex-col justify-between gap-6 p-5 hover:bg-accent-soft sm:p-6"
+      href={`/guides/${guide.slug}`}
+      prefetch={false}
+    >
+      <span className="block">
+        <Heading className="text-headline font-medium text-balance">
           {guide.title}
-        </Link>
-      </h2>
-      <p className="mt-3 text-sm leading-6 text-ink-muted">{guide.summary}</p>
-      <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-4">
-        <span className="font-mono text-xs text-ink-subtle">{guide.readingTime}</span>
-        <Link
-          className="inline-flex min-h-10 items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent hover:text-accent-hover"
-          href={`/guides/${guide.slug}`}
-        >
-          Read guide
+        </Heading>
+        <span className="mt-3 block text-base leading-7 text-ink-muted">
+          {guide.summary}
+        </span>
+      </span>
+      <span className="flex items-center justify-between gap-4">
+        <span className="text-sm text-ink-subtle">{guide.readingTime}</span>
+        <span className="grid size-11 place-items-center rounded-full bg-mint text-mint-ink">
           <Icon className="size-4" name="arrow-right" />
-        </Link>
-      </div>
-    </article>
+        </span>
+      </span>
+    </Link>
   );
 }

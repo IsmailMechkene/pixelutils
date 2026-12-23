@@ -1,9 +1,89 @@
+import { getCollectionName } from "@/lib/catalog/registry";
 import type { CategoryDefinition, ToolDefinition } from "@/lib/catalog/types";
 import type { GuideDefinition } from "@/lib/guides/types";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, siteConfig } from "@/lib/site";
+
+import { staticPageSeo } from "./static-pages";
 
 function absoluteUrl(path: string) {
   return new URL(path, getSiteUrl()).toString();
+}
+
+const organization = () => ({
+  "@type": "Organization",
+  "@id": `${absoluteUrl("/")}#organization`,
+  name: siteConfig.name,
+  url: absoluteUrl("/"),
+  logo: absoluteUrl("/apple-icon"),
+});
+
+export function createWebsiteData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization(),
+      {
+        "@type": "WebSite",
+        "@id": `${absoluteUrl("/")}#website`,
+        name: siteConfig.name,
+        url: absoluteUrl("/"),
+        description: staticPageSeo.home.description,
+        inLanguage: "en",
+        publisher: { "@id": `${absoluteUrl("/")}#organization` },
+      },
+    ],
+  };
+}
+
+export function createFaqData(
+  entries: readonly { readonly question: string; readonly answer: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: entries.map((entry) => ({
+      "@type": "Question",
+      name: entry.question,
+      acceptedAnswer: { "@type": "Answer", text: entry.answer },
+    })),
+  };
+}
+
+/** Every tool, in the order the /tools page shows them. */
+export function createToolDirectoryData(tools: readonly ToolDefinition[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "All tools",
+    description: staticPageSeo.tools.description,
+    url: absoluteUrl("/tools"),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: tools.length,
+      itemListElement: tools.map((tool, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: tool.name,
+        url: absoluteUrl(`/tools/${tool.slug}`),
+      })),
+    },
+  };
+}
+
+export function createPageBreadcrumbData(name: string, path: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: absoluteUrl("/"),
+      },
+      { "@type": "ListItem", position: 2, name, item: absoluteUrl(path) },
+    ],
+  };
 }
 
 export function createToolApplicationData(tool: ToolDefinition) {
@@ -56,18 +136,7 @@ export function createToolBreadcrumbData(
 export function createToolFaqData(tool: ToolDefinition) {
   if (tool.faqs.length === 0) return undefined;
 
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: tool.faqs.map((entry) => ({
-      "@type": "Question",
-      name: entry.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: entry.answer,
-      },
-    })),
-  };
+  return createFaqData(tool.faqs);
 }
 
 export function createCategoryCollectionData(
@@ -77,7 +146,7 @@ export function createCategoryCollectionData(
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${category.name} tools`,
+    name: getCollectionName(category),
     description: category.description,
     url: absoluteUrl(`/categories/${category.slug}`),
     mainEntity: {
@@ -125,7 +194,8 @@ export function createGuideArticleData(guide: GuideDefinition) {
     datePublished: guide.publishedAt,
     dateModified: guide.updatedAt,
     author: { "@type": "Organization", name: guide.byline },
-    publisher: { "@type": "Organization", name: "PixelUtils" },
+    image: absoluteUrl("/opengraph-image"),
+    publisher: organization(),
     mainEntityOfPage: absoluteUrl(canonical),
     url: absoluteUrl(canonical),
   };

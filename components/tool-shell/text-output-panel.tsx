@@ -10,6 +10,7 @@ interface TextOutputPanelProps {
   emptyMessage?: string;
   actions?: ReactNode;
   monospace?: boolean;
+  rows?: number;
 }
 
 export function TextOutputPanel({
@@ -20,6 +21,7 @@ export function TextOutputPanel({
   emptyMessage = "Your result will appear here.",
   actions,
   monospace = true,
+  rows = 12,
 }: TextOutputPanelProps) {
   const descriptionId = description ? `${id}-description` : undefined;
 
@@ -34,10 +36,11 @@ export function TextOutputPanel({
       <textarea
         aria-describedby={descriptionId}
         aria-labelledby={`${id}-label`}
-        className={`mt-3 min-h-72 w-full resize-y overflow-auto whitespace-pre-wrap break-words rounded-control border border-line-strong bg-canvas px-4 py-3 font-mono text-sm leading-6 text-ink outline-none placeholder:text-ink-subtle focus:border-accent ${monospace ? "" : "font-sans"}`}
+        className={`field mt-3 ${monospace ? "font-mono pointer-fine:text-sm" : ""}`}
         id={id}
         placeholder={emptyMessage}
         readOnly
+        rows={rows}
         value={value}
       />
     </ToolOutput>

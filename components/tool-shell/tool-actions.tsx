@@ -12,7 +12,7 @@ export function ToolActions({
   return (
     <div
       aria-label={label}
-      className="flex flex-wrap items-center gap-1"
+      className="flex flex-wrap items-center gap-2"
       role="group"
     >
       {children}

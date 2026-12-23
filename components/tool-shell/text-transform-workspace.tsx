@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
@@ -30,6 +30,8 @@ interface TextTransformWorkspaceProps {
   transform: (input: string) => TransformResult | Promise<TransformResult>;
   mimeType?: string;
   processingLabel?: string;
+  /** Settings shown between the input and the main button. */
+  options?: ReactNode;
 }
 
 export function TextTransformWorkspace({
@@ -45,6 +47,7 @@ export function TextTransformWorkspace({
   transform,
   mimeType,
   processingLabel = "Processing…",
+  options,
 }: TextTransformWorkspaceProps) {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -85,51 +88,49 @@ export function TextTransformWorkspace({
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         void run();
       }}
     >
-      <TextInputPanel
-        description={inputDescription}
-        error={error}
-        disabled={processing}
-        id={`${slug}-input`}
-        label={inputLabel}
-        onChange={(value) => {
-          setInput(value);
-          if (error) setError("");
-        }}
-        placeholder={placeholder}
-        value={input}
-      />
-      <div className="mt-5 border-y border-line py-4">
-        <p className="mono-label mb-3">Workspace controls</p>
-        <ToolActions>
-          <ActionButton
-            disabled={processing}
-            icon="refresh-cw"
-            tone="primary"
-            type="submit"
-          >
-            {processing ? processingLabel : actionLabel}
-          </ActionButton>
-          <SampleButton
-            disabled={processing}
-            onSample={() => {
-              setInput(sample);
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={processing || (!input && !output)}
-            onClear={clear}
-          />
-        </ToolActions>
+      <div>
+        <TextInputPanel
+          description={inputDescription}
+          error={error}
+          disabled={processing}
+          id={`${slug}-input`}
+          label={inputLabel}
+          onChange={(value) => {
+            setInput(value);
+            if (error) setError("");
+          }}
+          placeholder={placeholder}
+          value={input}
+        />
+        {options ? <div className="mt-4">{options}</div> : null}
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton loading={processing} tone="primary" type="submit">
+              {processing ? processingLabel : actionLabel}
+            </ActionButton>
+            <SampleButton
+              disabled={processing}
+              onSample={() => {
+                setInput(sample);
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
+            />
+            <ClearButton
+              disabled={processing || (!input && !output)}
+              onClear={clear}
+            />
+          </ToolActions>
+        </div>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">

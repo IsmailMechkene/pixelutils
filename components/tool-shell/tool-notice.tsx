@@ -10,10 +10,10 @@ interface ToolNoticeProps {
 }
 
 const tones = {
-  info: "border-line bg-panel-muted text-ink-muted",
-  success: "border-transparent bg-success-soft text-success",
-  warning: "border-transparent bg-warning-soft text-warning",
-  danger: "border-danger-line bg-danger-soft text-danger",
+  info: "bg-canvas text-ink-muted",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
 } as const;
 
 const icons: Record<NonNullable<ToolNoticeProps["tone"]>, ActionIconId> = {
@@ -30,11 +30,11 @@ export function ToolNotice({
 }: ToolNoticeProps) {
   return (
     <aside
-      className={`flex gap-3 rounded-card border p-4 text-sm leading-6 ${tones[tone]}`}
+      className={`flex gap-3 rounded-control p-4 text-sm leading-6 ${tones[tone]}`}
     >
       <Icon className="mt-0.5 size-4 shrink-0" name={icons[tone]} />
       <div>
-        {title ? <p className="font-semibold">{title}</p> : null}
+        {title ? <p className="font-medium">{title}</p> : null}
         <div className={title ? "mt-1" : ""}>{children}</div>
       </div>
     </aside>

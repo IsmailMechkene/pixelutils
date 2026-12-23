@@ -5,7 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { CategoryDefinition, ToolDefinition } from "@/lib/catalog/types";
 import type { GuideDefinition } from "@/lib/guides/types";
 import { JsonLd } from "@/components/seo/json-ld";
-import { publishedCategories, publishedTools } from "@/lib/catalog/registry";
+import {
+  getCategorySiblings,
+  publishedCategories,
+  publishedTools,
+} from "@/lib/catalog/registry";
+import { homeFaq } from "@/lib/content/home-faq";
 import { publishedGuides } from "@/lib/guides/registry";
 
 import {
@@ -21,9 +26,11 @@ import {
   createGuideBreadcrumbData,
   createToolApplicationData,
   createToolBreadcrumbData,
+  createFaqData,
   createToolFaqData,
 } from "./structured-data";
 import { createSitemapEntries } from "./sitemap";
+import { staticPageSeo } from "./static-pages";
 import { isValidCanonicalPath, validateSeoCatalog } from "./validation";
 
 const category: CategoryDefinition = {
@@ -32,6 +39,10 @@ const category: CategoryDefinition = {
   shortDescription: "Developer tools.",
   description: "Tools for developer workflows.",
   selectionGuide: "Choose the tool that matches the developer task.",
+  seo: {
+    title: "Developer Tools",
+    description: "Tools for developer workflows.",
+  },
   icon: "code-2",
   order: 1,
 };
@@ -139,7 +150,7 @@ describe("SEO metadata", () => {
   it("rejects collisions with static page metadata", () => {
     const conflictingTool = {
       ...tool,
-      seo: { ...tool.seo, title: " About " },
+      seo: { ...tool.seo, title: " Privacy policy " },
     };
 
     expect(validateSeoCatalog([conflictingTool], [category])).toEqual(
@@ -309,5 +320,53 @@ describe("sitemap", () => {
 
     expect(urls).toContain("https://example.test/guides");
     expect(urls).toContain("https://example.test/guides/format-json-safely");
+  });
+
+  it("includes the all-tools page", () => {
+    const entries = createSitemapEntries(
+      new URL("https://example.test"),
+      [tool],
+      [category],
+    );
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        url: "https://example.test/tools",
+        lastModified: tool.updatedAt,
+      }),
+    );
+  });
+});
+
+describe("search result snippets", () => {
+  const pages = [
+    ...Object.values(staticPageSeo).map((page) => page),
+    ...publishedCategories.map((category) => category.seo),
+  ];
+
+  it("keeps titles and descriptions within what Google shows", () => {
+    for (const page of pages) {
+      expect(page.title.length, page.title).toBeLessThanOrEqual(65);
+      expect(page.description.length, page.title).toBeGreaterThanOrEqual(70);
+      expect(page.description.length, page.title).toBeLessThanOrEqual(165);
+    }
+  });
+
+  it("matches the home page questions to the structured data", () => {
+    const data = createFaqData(homeFaq);
+    expect(data.mainEntity.map((entry) => entry.name)).toEqual(
+      homeFaq.map((entry) => entry.question),
+    );
+  });
+
+  it("links every published tool from another tool page", () => {
+    const linked = new Set<string>();
+    for (const tool of publishedTools) {
+      const siblings = getCategorySiblings(tool).map(({ slug }) => slug);
+      expect(siblings).not.toContain(tool.slug);
+      for (const slug of [...tool.relatedTools, ...siblings]) linked.add(slug);
+    }
+    expect(
+      publishedTools.filter((tool) => !linked.has(tool.slug)),
+    ).toEqual([]);
   });
 });

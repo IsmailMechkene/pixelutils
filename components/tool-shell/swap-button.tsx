@@ -23,7 +23,7 @@ export function SwapButton({
         onSwap();
         analytics?.action("swap");
       }}
-      tone="quiet"
+      collapse
     >
       {label}
     </ActionButton>

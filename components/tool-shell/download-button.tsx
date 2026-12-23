@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 
 import type { AnalyticsDownloadKind } from "@/lib/analytics/schema";
 
+import type { ButtonTone } from "@/components/ui/button";
+
 import { ActionButton } from "./action-button";
 
 interface DownloadButtonProps {
@@ -15,7 +17,9 @@ interface DownloadButtonProps {
   label?: ReactNode;
   analyticsKind?: AnalyticsDownloadKind;
   onDownloaded?: () => void;
-  tone?: "default" | "primary" | "quiet";
+  tone?: ButtonTone;
+  size?: "medium" | "large";
+  className?: string;
 }
 
 export function DownloadButton({
@@ -26,7 +30,9 @@ export function DownloadButton({
   label = "Download",
   analyticsKind = "text",
   onDownloaded,
-  tone = "quiet",
+  tone = "default",
+  size,
+  className,
 }: DownloadButtonProps) {
   const analytics = useToolAnalytics();
   function download() {
@@ -50,9 +56,11 @@ export function DownloadButton({
 
   return (
     <ActionButton
+      className={className}
       disabled={disabled || empty}
       icon="download"
       onClick={download}
+      size={size}
       tone={tone}
     >
       {label}

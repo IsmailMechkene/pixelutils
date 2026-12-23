@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 
-import { ActionButton } from "@/components/tool-shell/action-button";
 import {
+  ActionButton,
   ClearButton,
   CopyButton,
   ErrorMessage,
+  ResultCard,
   SampleButton,
-  TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { NumberField } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { calculatePercentage, type PercentageMode } from "./logic";
@@ -62,109 +63,98 @@ export default function PercentageCalculatorWorkspace({
     setError("");
     recordToolHistory(slug, "cleared", { sensitive: false });
   }
-  const controlClass =
-    "mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-accent";
+  const errorId = error ? "percentage-error" : undefined;
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         calculate();
       }}
     >
-      <CustomSelect
-        id="percentage-calculation"
-        label="Calculation"
-        onChange={(value) => {
-          setMode(value);
-          setFirst("");
-          setSecond("");
-          setOutput("");
-          setError("");
-        }}
-        options={calculationOptions}
-        value={mode}
-      />
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-ink">
-          {labels[0]}
-          <input
-            aria-describedby={error ? "percentage-error" : undefined}
-            aria-invalid={Boolean(error)}
-            className={controlClass}
-            inputMode="decimal"
-            onChange={(event) => {
-              setFirst(event.target.value);
+      <div>
+        <Select
+          id="percentage-calculation"
+          label="Calculation"
+          onChange={(value) => {
+            setMode(value);
+            setFirst("");
+            setSecond("");
+            setOutput("");
+            setError("");
+          }}
+          options={calculationOptions}
+          value={mode}
+        />
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <NumberField
+            decimal
+            errorId={errorId}
+            label={labels[0]}
+            onChange={(value) => {
+              setFirst(value);
               setError("");
             }}
-            step="any"
-            type="number"
             value={first}
           />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          {labels[1]}
-          <input
-            aria-describedby={error ? "percentage-error" : undefined}
-            aria-invalid={Boolean(error)}
-            className={controlClass}
-            inputMode="decimal"
-            onChange={(event) => {
-              setSecond(event.target.value);
+          <NumberField
+            decimal
+            errorId={errorId}
+            label={labels[1]}
+            onChange={(value) => {
+              setSecond(value);
               setError("");
             }}
-            step="any"
-            type="number"
             value={second}
           />
-        </label>
-      </div>
-      {error ? (
-        <div className="mt-3">
-          <ErrorMessage id="percentage-error" message={error} />
         </div>
-      ) : null}
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions>
-          <ActionButton icon="percent" tone="primary" type="submit">
-            Calculate
-          </ActionButton>
-          <SampleButton
-            onSample={() => {
-              const sample =
-                mode === "percent-of"
-                  ? ["15", "240"]
-                  : mode === "what-percent"
-                    ? ["30", "120"]
-                    : ["80", "100"];
-              setFirst(sample[0] ?? "");
-              setSecond(sample[1] ?? "");
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={!first && !second && !output}
-            onClear={clear}
-          />
-        </ToolActions>
-      </div>
-      <div className="mt-6">
-        <TextOutputPanel
-          id="percentage-output"
-          label="Result"
-          monospace={false}
-          value={output}
-          actions={
-            <CopyButton
-              value={output}
-              onCopied={() =>
-                recordToolHistory(slug, "copied", { sensitive: false })
-              }
+        {error ? (
+          <div className="mt-3">
+            <ErrorMessage id={errorId} message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton tone="primary" type="submit">
+              Calculate
+            </ActionButton>
+            <SampleButton
+              onSample={() => {
+                const sample =
+                  mode === "percent-of"
+                    ? ["15", "240"]
+                    : mode === "what-percent"
+                      ? ["30", "120"]
+                      : ["80", "100"];
+                setFirst(sample[0] ?? "");
+                setSecond(sample[1] ?? "");
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
             />
-          }
-        />
+            <ClearButton
+              disabled={!first && !second && !output}
+              onClear={clear}
+            />
+          </ToolActions>
+        </div>
       </div>
+      <ResultCard
+        actions={
+          <CopyButton
+            onCopied={() =>
+              recordToolHistory(slug, "copied", { sensitive: false })
+            }
+            tone="mint"
+            value={output}
+          />
+        }
+        emptyMessage="Enter two numbers to see the answer."
+        id="percentage-output"
+        label="Result"
+        value={output}
+      />
     </form>
   );
 }

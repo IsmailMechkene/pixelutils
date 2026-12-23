@@ -11,6 +11,7 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
+import { NumberField } from "@/components/ui/fields";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { generateUuids } from "./logic";
@@ -40,52 +41,48 @@ export default function UuidGeneratorWorkspace({ slug }: { slug: string }) {
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         generate();
       }}
     >
-      <label className="text-sm font-semibold text-ink" htmlFor="uuid-quantity">
-        Number of UUIDs
-      </label>
-      <input
-        aria-describedby={error ? "uuid-error" : "uuid-quantity-help"}
-        aria-invalid={Boolean(error)}
-        className="mt-2 block min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-accent sm:max-w-48"
-        id="uuid-quantity"
-        max={100}
-        min={1}
-        onChange={(event) => {
-          setQuantity(event.target.valueAsNumber);
-          setError("");
-        }}
-        type="number"
-        value={Number.isNaN(quantity) ? "" : quantity}
-      />
-      <p className="mt-2 text-xs text-ink-subtle" id="uuid-quantity-help">
-        Generate 1 to 100 cryptographically random UUID version 4 values.
-      </p>
-      {error ? (
-        <div className="mt-3">
-          <ErrorMessage id="uuid-error" message={error} />
+      <div>
+        <NumberField
+          errorId={error ? "uuid-error" : undefined}
+          help="1 to 100 random UUIDs, version 4."
+          id="uuid-quantity"
+          label="Number of UUIDs"
+          max={100}
+          min={1}
+          onChange={(value) => {
+            setQuantity(value === "" ? Number.NaN : Number(value));
+            setError("");
+          }}
+          value={quantity}
+        />
+        {error ? (
+          <div className="mt-3">
+            <ErrorMessage id="uuid-error" message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions label="Generator actions">
+            <ActionButton tone="primary" type="submit">
+              Generate UUIDs
+            </ActionButton>
+            <ClearButton
+              disabled={!output}
+              onClear={() => {
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
         </div>
-      ) : null}
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions label="Generator actions">
-          <ActionButton icon="fingerprint" tone="primary" type="submit">
-            Generate UUIDs
-          </ActionButton>
-          <ClearButton
-            disabled={!output}
-            onClear={() => {
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
-          />
-        </ToolActions>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">

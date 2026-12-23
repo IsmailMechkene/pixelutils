@@ -1,44 +1,60 @@
+import { Progress } from "@/components/ui/disclosure";
 import { Icon } from "@/components/ui/icon";
 import type { FileToolStatus } from "@/lib/file-tools/types";
 
 interface ProcessingStatusProps {
   status: FileToolStatus;
   message?: string;
+  /** Percent done, when the work can report it. */
+  progress?: number;
 }
 
 const statusCopy: Record<FileToolStatus, string> = {
-  idle: "Choose a file to begin.",
-  ready: "Your files are ready to process locally.",
-  processing: "Processing locally in your browser.",
-  success: "Processing complete.",
-  error: "Processing could not be completed.",
+  idle: "",
+  ready: "Ready.",
+  processing: "Working on it.",
+  success: "Done.",
+  error: "That did not work. Try again.",
 };
 
-export function ProcessingStatus({ status, message }: ProcessingStatusProps) {
+export function ProcessingStatus({
+  status,
+  message,
+  progress,
+}: ProcessingStatusProps) {
   if (status === "idle") return null;
 
+  const text = message ?? statusCopy[status];
+  if (status === "processing" && progress !== undefined) {
+    return <Progress label={text} value={progress} />;
+  }
+
   const isError = status === "error";
-  const isComplete = status === "success";
   const icon = isError
     ? "triangle-alert"
-    : isComplete
-      ? "circle-check"
-      : "info";
+    : status === "processing"
+      ? "loader-circle"
+      : "circle-check";
 
   return (
     <p
       aria-live={isError ? "assertive" : "polite"}
-      className={`mt-4 flex items-start gap-2 rounded-control border px-3.5 py-3 text-sm leading-6 ${
+      className={`mt-4 flex items-start gap-2.5 text-sm leading-6 ${
         isError
-          ? "border-danger-line bg-danger-soft text-danger"
-          : isComplete
-            ? "border-success/30 bg-success-soft text-success"
-            : "border-line bg-panel-muted text-ink-muted"
+          ? "rounded-control bg-danger-soft px-4 py-3 text-danger"
+          : "px-1 text-ink-muted"
       }`}
       role={isError ? "alert" : "status"}
     >
-      <Icon className="mt-1 size-4 shrink-0" name={icon} />
-      <span>{message ?? statusCopy[status]}</span>
+      <Icon
+        className={`mt-1 size-4 shrink-0 ${
+          status === "processing"
+            ? "animate-spin motion-reduce:animate-none"
+            : ""
+        }`}
+        name={icon}
+      />
+      <span className="min-w-0 wrap-anywhere">{text}</span>
     </p>
   );
 }

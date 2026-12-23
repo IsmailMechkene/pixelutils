@@ -1,33 +1,65 @@
 import type { Metadata } from "next";
 
-import { siteConfig } from "@/lib/site";
+import { StepList } from "@/components/content/step-list";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { buttonClass } from "@/components/ui/button";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { staticPageSeo } from "@/lib/seo/static-pages";
+import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata(staticPageSeo.contact);
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <p className="page-eyebrow">Contact</p>
-      <h1 className="page-title">Found something we should improve?</h1>
-      <p className="mt-5 max-w-2xl text-base leading-8 text-ink-muted">
-        Send a concise description of the issue, the tool involved, and the
-        browser you used. Do not email passwords, tokens, confidential files, or
-        sensitive tool input.
-      </p>
-      {siteConfig.contactEmail ? (
-        <a
-          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
-          href={`mailto:${siteConfig.contactEmail}?subject=PixelUtils%20feedback`}
-        >
-          Email {siteConfig.contactEmail}
-        </a>
-      ) : (
-        <p className="mt-8 rounded-card border border-line bg-panel px-5 py-4 text-sm leading-6 text-ink-muted">
-          Contact is not configured for this deployment yet.
-        </p>
-      )}
+    <div className="page-section pt-2">
+      <Breadcrumbs
+        items={[{ href: "/", label: "Home" }, { label: "Contact" }]}
+      />
+      <div className="mt-3 grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h1 className="page-title">
+            <span className="tone-muted">Found a problem?</span> Tell us about
+            it
+          </h1>
+          <p className="mt-5 text-lg leading-8 text-ink-muted">
+            Reports about wrong results, confusing screens and missing tools are
+            all welcome.
+          </p>
+          {siteConfig.contactEmail ? (
+            <a
+              className={buttonClass(
+                "primary",
+                "large",
+                "mt-8 w-full sm:w-auto",
+              )}
+              href={`mailto:${siteConfig.contactEmail}?subject=PixelUtils%20feedback`}
+            >
+              Email {siteConfig.contactEmail}
+            </a>
+          ) : (
+            <p className="card mt-8 p-5 text-base leading-7">
+              Contact is not configured for this deployment yet.
+            </p>
+          )}
+        </div>
+        <section aria-labelledby="include-title">
+          <h2 className="content-title" id="include-title">
+            What to include
+          </h2>
+          <StepList
+            className="mt-4"
+            steps={[
+              "The name of the tool and what you were trying to do.",
+              "What you expected, and what happened instead.",
+              "Your browser and device, for example Safari on an iPhone.",
+            ]}
+          />
+          <p className="mt-4 text-base leading-7 text-ink-muted">
+            Please leave out passwords, tokens and private files. A made-up
+            example that shows the same problem is enough.
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

@@ -10,11 +10,16 @@ import ReactCrop, {
 import "react-image-crop/dist/ReactCrop.css";
 import { useEffect, useRef, useState } from "react";
 
-import { FilePicker, FileResult, ProcessingStatus } from "@/components/file-tools";
+import {
+  FilePicker,
+  FileResult,
+  ProcessingStatus,
+} from "@/components/file-tools";
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { Slider } from "@/components/ui/fields";
+import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
@@ -146,7 +151,10 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
 
     try {
       const worker = new Worker(
-        new URL("../image-converter/image-converter.worker.ts", import.meta.url),
+        new URL(
+          "../image-converter/image-converter.worker.ts",
+          import.meta.url,
+        ),
       );
       workerRef.current = worker;
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
@@ -173,7 +181,9 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
       };
       worker.postMessage({ type: "inspect", id, file: nextFile, mimeType });
     } catch {
-      setError("This browser cannot inspect images locally. Try a current browser.");
+      setError(
+        "This browser cannot inspect images locally. Try a current browser.",
+      );
       setStatus("error");
     }
   }
@@ -193,7 +203,10 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
     const id = requestId.current;
     try {
       const worker = new Worker(
-        new URL("../image-converter/image-converter.worker.ts", import.meta.url),
+        new URL(
+          "../image-converter/image-converter.worker.ts",
+          import.meta.url,
+        ),
       );
       workerRef.current = worker;
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
@@ -210,11 +223,17 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
         setOutputUrl(outputHandle.current.replace(message.blob));
         setResult({
           blob: message.blob,
-          filename: getCroppedFilename(file.name, getExtension(details.mimeType)),
+          filename: getCroppedFilename(
+            file.name,
+            getExtension(details.mimeType),
+          ),
           mimeType: details.mimeType,
           summary: `Cropped to ${normalizedCrop.width} × ${normalizedCrop.height} px.`,
           before: [
-            { label: "Dimensions", value: `${details.width} × ${details.height} px` },
+            {
+              label: "Dimensions",
+              value: `${details.width} × ${details.height} px`,
+            },
             { label: "File size", value: formatFileSize(file.size) },
           ],
           after: [
@@ -245,12 +264,15 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
         crop: normalizedCrop,
       });
     } catch {
-      setError("This browser cannot start local image cropping. Try a current browser.");
+      setError(
+        "This browser cannot start local image cropping. Try a current browser.",
+      );
       setStatus("error");
     }
   }
 
-  const lossy = details?.mimeType === "image/jpeg" || details?.mimeType === "image/webp";
+  const lossy =
+    details?.mimeType === "image/jpeg" || details?.mimeType === "image/webp";
 
   return (
     <div>
@@ -264,32 +286,28 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
         onFilesChange={selectFile}
         expectedOutput="A cropped image in your selected format."
       />
-      <div className="mt-4">
-        <ToolNotice title="Metadata" tone="info">
-          Cropping re-encodes the image and may remove optional metadata, such as camera details and location.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {file && details && sourceUrl ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="crop-preview-title">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-ink" id="crop-preview-title">
+                <h2 className="content-title" id="crop-preview-title">
                   Crop image
                 </h2>
-                <p className="mt-1 text-xs text-ink-subtle">
-                  {details.width} × {details.height} px · {formatFileSize(file.size)}
+                <p className="mt-1 text-sm text-ink-muted">
+                  {details.width} × {details.height} px ·{" "}
+                  {formatFileSize(file.size)}
                 </p>
               </div>
               {cropArea ? (
-                <p className="text-xs font-semibold text-ink-muted" aria-live="polite">
+                <p className="text-sm font-medium" aria-live="polite">
                   Output: {cropArea.width} × {cropArea.height} px
                 </p>
               ) : null}
             </div>
-            <div className="mt-3 flex min-h-72 items-center justify-center overflow-auto rounded-card border border-line-strong bg-canvas p-3">
+            <div className="mt-3 preview-frame">
               <ReactCrop
                 aspect={getCropAspect(preset)}
                 crop={crop}
@@ -311,7 +329,7 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
               >
                 <img
                   alt={`Crop preview of ${file.name}`}
-                  className="max-h-[30rem] max-w-full object-contain"
+                  className="max-h-120 max-w-full object-contain"
                   onLoad={(event) => {
                     imageRef.current = event.currentTarget;
                     setCrop(getInitialCrop(event.currentTarget, preset));
@@ -320,22 +338,26 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
                 />
               </ReactCrop>
             </div>
-            <p className="mt-3 text-xs leading-5 text-ink-subtle">
-              Drag the crop area to move it, or drag its handles to resize it. The crop library also supports keyboard adjustments when the crop area is focused.
+            <p className="field-help">
+              Drag the frame or its handles. With a keyboard, use the arrow
+              keys.
             </p>
           </section>
 
-          <section aria-labelledby="crop-settings-title" className="rounded-card border border-line bg-panel-muted p-4">
-            <h2 className="text-base font-bold text-ink" id="crop-settings-title">
+          <section
+            aria-labelledby="crop-settings-title"
+            className="inset-panel"
+          >
+            <h2 className="content-title" id="crop-settings-title">
               Crop settings
             </h2>
             <fieldset className="mt-4">
-              <legend className="text-sm font-semibold text-ink">Aspect ratio</legend>
-              <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Aspect ratio presets">
+              <legend className="field-label mb-2">Aspect ratio</legend>
+              <div className="grid grid-cols-3 gap-2">
                 {cropAspectPresets.map((option) => (
-                  <button
+                  <Button
                     aria-pressed={preset === option.value}
-                    className={`min-h-11 rounded-control border px-2 text-sm font-semibold transition-colors ${preset === option.value ? "border-accent bg-accent-soft text-accent" : "border-line-strong bg-canvas text-ink hover:border-accent/60"}`}
+                    className="px-2"
                     key={option.value}
                     onClick={() => {
                       setPreset(option.value);
@@ -344,31 +366,28 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
                       }
                       clearResult();
                     }}
-                    type="button"
+                    tone={preset === option.value ? "mint" : "panel"}
                   >
                     {option.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </fieldset>
             {lossy ? (
-              <label className="mt-5 block text-sm font-semibold text-ink">
-                Quality <output className="float-right font-mono text-ink-muted">{quality}</output>
-                <input
-                  aria-label="Output quality"
-                  className="mt-3 w-full accent-accent"
-                  max="100"
-                  min="40"
-                  onChange={(event) => {
-                    setQuality(event.target.valueAsNumber);
-                    clearResult();
-                  }}
-                  type="range"
-                  value={quality}
-                />
-              </label>
+              <Slider
+                className="mt-5"
+                label="Quality"
+                max={100}
+                min={40}
+                onChange={(value) => {
+                  setQuality(value);
+                  clearResult();
+                }}
+                suffix="%"
+                value={quality}
+              />
             ) : null}
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="action-bar">
               <ToolActions label="Crop actions">
                 {status === "processing" ? (
                   <ActionButton
@@ -388,34 +407,29 @@ export default function ImageCropperWorkspace({ slug }: { slug: string }) {
                     Crop image
                   </ActionButton>
                 )}
-                <ActionButton icon="refresh-cw" onClick={resetCrop} tone="quiet">
+                <ActionButton collapse icon="rotate-ccw" onClick={resetCrop}>
                   Reset crop
                 </ActionButton>
                 <ClearButton disabled={!file} onClear={clearAll} />
               </ToolActions>
             </div>
+            <p className="field-help mt-4">
+              The new file may not keep camera details or location.
+            </p>
           </section>
         </div>
       ) : null}
 
       {result ? (
-        <>
-          {outputUrl ? (
-            <section aria-labelledby="cropped-preview-title" className="mt-6">
-              <h2 className="text-base font-bold text-ink" id="cropped-preview-title">Cropped preview</h2>
-              <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
-                <img alt="Cropped preview" className="max-h-96 max-w-full object-contain" src={outputUrl} />
-              </div>
-            </section>
-          ) : null}
-          <FileResult
-            analyticsKind="image"
-            downloadTone="primary"
-            onClear={clearAll}
-            onDownloaded={() => recordToolHistory(slug, "downloaded", { sensitive: false })}
-            result={result}
-          />
-        </>
+        <FileResult
+          previewUrl={outputUrl}
+          analyticsKind="image"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
       ) : null}
     </div>
   );

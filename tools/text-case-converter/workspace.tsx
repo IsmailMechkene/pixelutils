@@ -12,7 +12,7 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Select } from "@/components/ui/select";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { convertTextCase, type CaseMode } from "./logic";
@@ -45,50 +45,13 @@ export default function TextCaseConverterWorkspace({ slug }: { slug: string }) {
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         convert();
       }}
     >
-      <CustomSelect
-        className="sm:max-w-xs"
-        id="case-mode"
-        label="Output case"
-        onChange={(value) => {
-          setMode(value);
-          setOutput("");
-        }}
-        options={caseOptions}
-        value={mode}
-      />
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions label="Conversion actions">
-          <ActionButton
-            disabled={!input}
-            icon="refresh-cw"
-            tone="primary"
-            type="submit"
-          >
-            Convert case
-          </ActionButton>
-          <SampleButton
-            onSample={() => {
-              setInput(sample);
-              setOutput("");
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={!input && !output}
-            onClear={() => {
-              setInput("");
-              setOutput("");
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
-          />
-        </ToolActions>
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div>
         <TextInputPanel
           id="case-input"
           label="Text input"
@@ -97,6 +60,41 @@ export default function TextCaseConverterWorkspace({ slug }: { slug: string }) {
           placeholder="Paste text to convert…"
           value={input}
         />
+        <Select
+          className="mt-4"
+          id="case-mode"
+          label="Output case"
+          onChange={(value) => {
+            setMode(value);
+            setOutput("");
+          }}
+          options={caseOptions}
+          value={mode}
+        />
+        <div className="action-bar">
+          <ToolActions label="Conversion actions">
+            <ActionButton disabled={!input} tone="primary" type="submit">
+              Convert case
+            </ActionButton>
+            <SampleButton
+              onSample={() => {
+                setInput(sample);
+                setOutput("");
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
+            />
+            <ClearButton
+              disabled={!input && !output}
+              onClear={() => {
+                setInput("");
+                setOutput("");
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
+        </div>
+      </div>
+      <div>
         <TextOutputPanel
           actions={
             <ToolActions label="Output actions">

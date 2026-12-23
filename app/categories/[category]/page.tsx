@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdSlot } from "@/components/ads/ad-slot";
 import { ToolCard } from "@/components/catalog/tool-card";
 import { CatalogSidebar } from "@/components/catalog/catalog-sidebar";
-import { PopularTasks } from "@/components/catalog/popular-tasks";
 import { GuideCard } from "@/components/content/guide-card";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Breadcrumbs } from "@/components/tool-shell/breadcrumbs";
-import { CategoryIcon } from "@/components/ui/icon";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { buttonClass } from "@/components/ui/button";
 import {
   findCategory,
+  getCollectionName,
+  getCollectionPhrase,
   getPopularTasksForCategory,
   getToolsForCategory,
   publishedCategories,
@@ -53,75 +55,89 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const relatedGuides = getGuidesForCategory(category.slug);
   if (tools.length === 0) notFound();
 
+  const name = getCollectionName(category);
+
   return (
-    <>
+    <div className="page-section pt-2">
       <JsonLd data={createCategoryCollectionData(category, tools)} />
       <JsonLd data={createCategoryBreadcrumbData(category)} />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <Breadcrumbs
-          items={[{ href: "/", label: "Home" }, { label: category.name }]}
-        />
-        <div className="mt-7 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <CatalogSidebar currentCategory={category.slug} />
-          <div className="min-w-0">
-            <header className="max-w-3xl">
-              <span className="grid size-11 place-items-center border border-accent bg-accent-soft text-accent">
-                <CategoryIcon className="size-7" name={category.icon} />
-              </span>
-              <h1 className="page-title mt-5">{category.name} tools</h1>
-              <p className="mt-4 text-base leading-7 text-ink-muted sm:text-lg">
-                {category.description}
-              </p>
-            </header>
+      <Breadcrumbs
+        items={[{ href: "/", label: "Home" }, { label: category.name }]}
+      />
+      <header className="mt-3 max-w-3xl">
+        <h1 className="page-title">
+          <span className="tone-muted">Free</span>{" "}
+          {getCollectionPhrase(category)}
+        </h1>
+        <p className="mt-4 text-lg leading-7 text-ink-muted">
+          {category.description}
+        </p>
+      </header>
 
-            <PopularTasks tools={popularTasks} />
+      <div className="mt-5 grid gap-6 lg:mt-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <CatalogSidebar currentCategory={category.slug} />
+        <div className="grid min-w-0 gap-14">
+          <section aria-labelledby="category-tools-title">
+            <h2 className="sr-only" id="category-tools-title">
+              {name}
+            </h2>
+            <ul className="card-grid">
+              {tools.map((tool) => (
+                <li key={tool.slug}>
+                  <ToolCard tool={tool} />
+                </li>
+              ))}
+            </ul>
+          </section>
 
-            <section className="mt-10 border-t border-line pt-6" aria-labelledby="category-tools-title">
-              <h2 className="content-title" id="category-tools-title">
-                All {category.name.toLocaleLowerCase()} tools
-              </h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {tools.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
-            </section>
-
-            {relatedGuides.length > 0 ? (
-              <section className="mt-12 border-t border-line pt-10" aria-labelledby="category-guides-title">
-                <p className="section-eyebrow">Helpful context</p>
-                <h2 className="content-title mt-3" id="category-guides-title">
-                  {category.name} guides
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-muted">
-                  Practical decisions and workflows for the tools in this category.
-                </p>
-                <div className="mt-5 grid gap-4 lg:grid-cols-2">
-                  {relatedGuides.map((guide) => (
-                    <GuideCard guide={guide} key={guide.slug} />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            <div className="mt-12">
-              <AdSlot placement="category-content" />
-            </div>
-
-            <section
-              aria-labelledby="category-guide-title"
-              className="mt-12 max-w-3xl border-t border-line pt-10"
+          <section
+            aria-labelledby="category-guide-title"
+            className="feature-card grid gap-6 p-6 sm:p-10"
+          >
+            <h2
+              className="content-title text-feature-ink"
+              id="category-guide-title"
             >
-              <h2 className="content-title" id="category-guide-title">
-                Choosing a {category.name.toLocaleLowerCase()} tool
+              Which tool do you need?
+            </h2>
+            <p className="max-w-2xl text-lg leading-8 text-feature-muted">
+              {category.selectionGuide}
+            </p>
+            {popularTasks.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {popularTasks.map((tool) => (
+                  <li key={tool.slug}>
+                    <Link
+                      className={buttonClass("mint")}
+                      href={`/tools/${tool.slug}`}
+                      prefetch={false}
+                    >
+                      {tool.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+
+          {relatedGuides.length > 0 ? (
+            <section aria-labelledby="category-guides-title">
+              <h2 className="content-title" id="category-guides-title">
+                {category.name} guides
               </h2>
-              <p className="mt-3 text-base leading-7 text-ink-muted">
-                {category.selectionGuide}
-              </p>
+              <ul className="mt-4 grid gap-3 xl:grid-cols-2">
+                {relatedGuides.map((guide) => (
+                  <li key={guide.slug}>
+                    <GuideCard guide={guide} />
+                  </li>
+                ))}
+              </ul>
             </section>
-          </div>
+          ) : null}
+
+          <AdSlot placement="category-content" />
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 
-import { ActionButton } from "@/components/tool-shell/action-button";
 import {
+  ActionButton,
   ClearButton,
   CopyButton,
   ErrorMessage,
+  ResultCard,
   SampleButton,
-  TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
+import { DateField } from "@/components/ui/date-field";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { calculateAge } from "./logic";
@@ -49,101 +50,94 @@ export default function AgeCalculatorWorkspace({ slug }: { slug: string }) {
     setError("");
     recordToolHistory(slug, "cleared", { sensitive: false });
   }
-  const controlClass =
-    "mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-ink outline-none focus:border-accent";
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         calculate();
       }}
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-ink">
-          Birth date
-          <input
-            aria-describedby={error ? "age-error" : "age-help"}
-            aria-invalid={Boolean(error)}
-            className={controlClass}
-            onChange={(event) => {
-              setBirthDate(event.target.value);
+      <div>
+        <div className="grid gap-5">
+          <DateField
+            describedBy={error ? "age-error" : "age-help"}
+            id="age-birth-date"
+            invalid={Boolean(error)}
+            label="Birth date"
+            onChange={(value) => {
+              setBirthDate(value);
               setError("");
             }}
-            type="date"
             value={birthDate}
           />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Age on date
-          <input
-            aria-describedby={error ? "age-error" : "age-help"}
-            aria-invalid={Boolean(error)}
-            className={controlClass}
-            onChange={(event) => {
-              setAsOfDate(event.target.value);
+          <DateField
+            describedBy={error ? "age-error" : "age-help"}
+            id="age-on-date"
+            invalid={Boolean(error)}
+            label="Age on date"
+            onChange={(value) => {
+              setAsOfDate(value);
               setError("");
             }}
-            type="date"
             value={asOfDate}
           />
-        </label>
-      </div>
-      <p className="mt-2 text-xs leading-5 text-ink-subtle" id="age-help">
-        Dates are treated as calendar dates, not times, so time zones and
-        daylight-saving changes cannot shift the result. February 29 birthdays
-        use February 28 in non-leap years.
-      </p>
-      {error ? (
-        <div className="mt-3">
-          <ErrorMessage id="age-error" message={error} />
         </div>
-      ) : null}
-      <div className="mt-5 border-t border-line pt-4">
-        <ToolActions>
-          <ActionButton icon="calculator" tone="primary" type="submit">
-            Calculate age
-          </ActionButton>
-          <ActionButton
-            icon="calendar-clock"
-            onClick={() => {
-              setAsOfDate(localToday());
-              setOutput("");
-            }}
-            type="button"
-          >
-            Use today
-          </ActionButton>
-          <SampleButton
-            onSample={() => {
-              setBirthDate("2000-02-29");
-              setAsOfDate("2025-02-28");
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "sampled", { sensitive: false });
-            }}
-          />
-          <ClearButton
-            disabled={!birthDate && !asOfDate && !output}
-            onClear={clear}
-          />
-        </ToolActions>
-      </div>
-      <div className="mt-6">
-        <TextOutputPanel
-          id="age-output"
-          label="Calculated age"
-          description="Completed calendar years, months, and days."
-          value={output}
-          actions={
-            <CopyButton
-              value={output}
-              onCopied={() =>
-                recordToolHistory(slug, "copied", { sensitive: false })
-              }
+        <ActionButton
+          className="mt-3"
+          icon="calendar-clock"
+          onClick={() => {
+            setAsOfDate(localToday());
+            setOutput("");
+          }}
+        >
+          Use today
+        </ActionButton>
+        {error ? (
+          <div className="mt-3">
+            <ErrorMessage id="age-error" message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton tone="primary" type="submit">
+              Calculate age
+            </ActionButton>
+            <SampleButton
+              onSample={() => {
+                setBirthDate("2000-02-29");
+                setAsOfDate("2025-02-28");
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "sampled", { sensitive: false });
+              }}
             />
-          }
-        />
+            <ClearButton
+              disabled={!birthDate && !asOfDate && !output}
+              onClear={clear}
+            />
+          </ToolActions>
+        </div>
+        <p className="field-help mt-4" id="age-help">
+          Time zones and daylight saving cannot shift the result. February 29
+          birthdays use February 28 in years without a leap day.
+        </p>
       </div>
+      <ResultCard
+        actions={
+          <CopyButton
+            onCopied={() =>
+              recordToolHistory(slug, "copied", { sensitive: false })
+            }
+            tone="mint"
+            value={output}
+          />
+        }
+        emptyMessage="Pick two dates to see the age."
+        id="age-output"
+        label="Age"
+        value={output}
+      />
     </form>
   );
 }

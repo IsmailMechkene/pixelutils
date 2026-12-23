@@ -121,10 +121,7 @@ export default function WinmailDatOpenerWorkspace() {
           {message.attachments.length ? (
             <section aria-labelledby="winmail-files-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2
-                  className="text-base font-bold text-ink"
-                  id="winmail-files-title"
-                >
+                <h2 className="content-title" id="winmail-files-title">
                   Files inside
                 </h2>
                 {opened.zip ? (
@@ -141,14 +138,14 @@ export default function WinmailDatOpenerWorkspace() {
               <ul className="mt-3 grid gap-2">
                 {message.attachments.map((item) => (
                   <li
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-panel px-3.5 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-canvas p-3 pl-4"
                     key={item.name}
                   >
                     <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-ink [overflow-wrap:anywhere]">
+                      <p className="text-base font-medium wrap-anywhere">
                         {item.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-ink-subtle">
+                      <p className="mt-0.5 text-sm text-ink-muted">
                         {formatFileSize(item.data.length)}
                         {item.risky ? " · Can run programs" : ""}
                       </p>
@@ -174,26 +171,23 @@ export default function WinmailDatOpenerWorkspace() {
 
           {message.text || message.subject || message.sender ? (
             <section aria-labelledby="winmail-message-title">
-              <h2
-                className="text-base font-bold text-ink"
-                id="winmail-message-title"
-              >
+              <h2 className="content-title" id="winmail-message-title">
                 Message
               </h2>
               {message.subject || message.sender ? (
                 <dl className="mt-2 grid gap-1 text-sm">
                   {message.subject ? (
                     <div>
-                      <dt className="inline text-ink-subtle">Subject: </dt>
-                      <dd className="inline break-words font-semibold text-ink">
+                      <dt className="inline text-ink-muted">Subject: </dt>
+                      <dd className="inline font-medium wrap-anywhere">
                         {message.subject}
                       </dd>
                     </div>
                   ) : null}
                   {message.sender ? (
                     <div>
-                      <dt className="inline text-ink-subtle">From: </dt>
-                      <dd className="inline break-words font-semibold text-ink">
+                      <dt className="inline text-ink-muted">From: </dt>
+                      <dd className="inline font-medium wrap-anywhere">
                         {message.sender}
                       </dd>
                     </div>
@@ -204,7 +198,7 @@ export default function WinmailDatOpenerWorkspace() {
                 <>
                   <p
                     aria-label="Message text"
-                    className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-control border border-line bg-canvas p-3.5 text-sm leading-6 text-ink"
+                    className="mt-3 max-h-96 overflow-auto rounded-control bg-canvas p-4 text-base leading-7 wrap-anywhere whitespace-pre-wrap"
                     role="region"
                     // Keyboard users need focus to scroll long messages.
                     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex

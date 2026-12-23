@@ -11,7 +11,8 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox, NumberField } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import { generateLorem, type LoremUnit } from "./logic";
@@ -53,72 +54,71 @@ export default function LoremIpsumWorkspace({ slug }: { slug: string }) {
     }
   }
   const max = unit === "words" ? 500 : unit === "sentences" ? 50 : 20;
-  const controlClass =
-    "mt-2 min-h-11 w-full rounded-control border border-line-strong bg-canvas px-3 text-sm text-ink outline-none focus:border-accent";
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         generate();
       }}
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <CustomSelect
-          id="lorem-unit"
-          label="Generate"
-          onChange={(next) => {
-            setUnit(next);
-            setCount(next === "paragraphs" ? 3 : next === "sentences" ? 5 : 50);
-            setOutput("");
-          }}
-          options={unitOptions}
-          value={unit}
-        />
-        <label className="text-sm font-semibold text-ink">
-          Count
-          <input
-            className={controlClass}
+      <div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Select
+            id="lorem-unit"
+            label="Generate"
+            onChange={(next) => {
+              setUnit(next);
+              setCount(
+                next === "paragraphs" ? 3 : next === "sentences" ? 5 : 50,
+              );
+              setOutput("");
+            }}
+            options={unitOptions}
+            value={unit}
+          />
+          <NumberField
+            label="Count"
             max={max}
             min={1}
-            onChange={(event) => setCount(event.target.valueAsNumber)}
-            type="number"
-            value={Number.isNaN(count) ? "" : count}
+            onChange={(value) =>
+              setCount(value === "" ? Number.NaN : Number(value))
+            }
+            value={count}
           />
-        </label>
-      </div>
-      <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-        <input
-          checked={startWithLorem}
-          className="size-4 accent-[var(--accent)]"
-          onChange={(event) => setStartWithLorem(event.target.checked)}
-          type="checkbox"
-        />
-        Start with “Lorem ipsum dolor sit amet”
-      </label>
-      {error ? (
-        <div className="mt-3">
-          <ErrorMessage message={error} />
         </div>
-      ) : null}
-      <div className="mt-4 border-t border-line pt-4">
-        <ToolActions>
-          <ActionButton icon="text" tone="primary" type="submit">
-            Generate text
-          </ActionButton>
-          <ClearButton
-            disabled={!output}
-            onClear={() => {
-              setOutput("");
-              setError("");
-              recordToolHistory(slug, "cleared", { sensitive: false });
-            }}
+        <div className="mt-4">
+          <Checkbox
+            checked={startWithLorem}
+            label="Start with “Lorem ipsum dolor sit amet”"
+            onChange={setStartWithLorem}
           />
-        </ToolActions>
+        </div>
+        {error ? (
+          <div className="mt-3">
+            <ErrorMessage message={error} />
+          </div>
+        ) : null}
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton tone="primary" type="submit">
+              Generate text
+            </ActionButton>
+            <ClearButton
+              disabled={!output}
+              onClear={() => {
+                setOutput("");
+                setError("");
+                recordToolHistory(slug, "cleared", { sensitive: false });
+              }}
+            />
+          </ToolActions>
+        </div>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           id="lorem-output"
-          label="Generated placeholder text"
+          label="Placeholder text"
           monospace={false}
           value={output}
           actions={

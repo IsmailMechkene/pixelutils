@@ -12,7 +12,7 @@ import {
   TextOutputPanel,
   ToolActions,
 } from "@/components/tool-shell";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Select } from "@/components/ui/select";
 
 import {
   generateHash,
@@ -67,77 +67,75 @@ export default function HashGeneratorWorkspace() {
 
   return (
     <form
+      className="workspace-split"
       onSubmit={(event) => {
         event.preventDefault();
         void hash();
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <CustomSelect
-          disabled={loading}
-          id="hash-algorithm"
-          label="Algorithm"
-          onChange={(value) => {
-            setAlgorithm(value);
-            setOutput("");
-          }}
-          options={algorithmOptions}
-          value={algorithm}
-        />
-        <CustomSelect
-          disabled={loading}
-          id="hash-encoding"
-          label="Output encoding"
-          onChange={(value) => {
-            setEncoding(value);
-            setOutput("");
-          }}
-          options={encodingOptions}
-          value={encoding}
-        />
-      </div>
-      <div className="mt-5">
-        <TextInputPanel
-          id="hash-input"
-          label="Text to hash"
-          description="Text is encoded as UTF-8 and never stored in tool history."
-          disabled={loading}
-          error={error}
-          onChange={(value) => {
-            setInput(value);
-            setError("");
-          }}
-          value={input}
-        />
-      </div>
-      <div className="mt-5 border-y border-line py-4">
-        <ToolActions>
-          <ActionButton
+      <div>
+        <div>
+          <TextInputPanel
+            id="hash-input"
+            label="Text to hash"
+            description="Text is encoded as UTF-8 and never stored in tool history."
             disabled={loading}
-            icon="hash"
-            tone="primary"
-            type="submit"
-          >
-            {loading ? "Hashing…" : "Generate hash"}
-          </ActionButton>
-          <SampleButton
-            disabled={loading}
-            onSample={() => {
-              setInput("PixelUtils keeps hashing local.");
-              setOutput("");
-            }}
-          />
-          <ClearButton
-            disabled={loading || (!input && !output)}
-            onClear={() => {
-              setInput("");
-              setOutput("");
+            error={error}
+            onChange={(value) => {
+              setInput(value);
               setError("");
             }}
+            value={input}
           />
-        </ToolActions>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Select
+            disabled={loading}
+            id="hash-algorithm"
+            label="Algorithm"
+            onChange={(value) => {
+              setAlgorithm(value);
+              setOutput("");
+            }}
+            options={algorithmOptions}
+            value={algorithm}
+          />
+          <Select
+            disabled={loading}
+            id="hash-encoding"
+            label="Output encoding"
+            onChange={(value) => {
+              setEncoding(value);
+              setOutput("");
+            }}
+            options={encodingOptions}
+            value={encoding}
+          />
+        </div>
+        <div className="action-bar">
+          <ToolActions>
+            <ActionButton loading={loading} tone="primary" type="submit">
+              {loading ? "Hashing…" : "Generate hash"}
+            </ActionButton>
+            <SampleButton
+              disabled={loading}
+              onSample={() => {
+                setInput("PixelUtils keeps hashing local.");
+                setOutput("");
+              }}
+            />
+            <ClearButton
+              disabled={loading || (!input && !output)}
+              onClear={() => {
+                setInput("");
+                setOutput("");
+                setError("");
+              }}
+            />
+          </ToolActions>
+        </div>
       </div>
-      <div className="mt-6">
+      <div>
         <TextOutputPanel
           id="hash-output"
           label={`${algorithm} digest`}

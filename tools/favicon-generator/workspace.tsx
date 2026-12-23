@@ -12,7 +12,7 @@ import {
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { TextField } from "@/components/ui/fields";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
@@ -24,10 +24,7 @@ import {
   imageCompressorAccept,
   maxImageCompressorBytes,
 } from "../image-compressor/logic";
-import {
-  createInstallSnippet,
-  createWebManifest,
-} from "./logic";
+import { createInstallSnippet, createWebManifest } from "./logic";
 
 type FaviconAsset = {
   readonly name: string;
@@ -214,27 +211,18 @@ export default function FaviconGeneratorWorkspace({ slug }: { slug: string }) {
         maxSizeBytes={maxImageCompressorBytes}
         onFilesChange={selectFile}
       />
-      <div className="mt-4">
-        <ToolNotice title="Local processing" tone="info">
-          Your image stays on your device. The generator fits it inside each
-          square icon and creates the favicon package in your browser.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {file && sourceUrl ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="favicon-source-title">
-            <h2
-              className="text-base font-bold text-ink"
-              id="favicon-source-title"
-            >
+            <h2 className="content-title" id="favicon-source-title">
               Source image
             </h2>
-            <p className="mt-1 text-xs text-ink-subtle">
+            <p className="mt-1 text-sm wrap-anywhere text-ink-muted">
               {file.name} · {formatFileSize(file.size)}
             </p>
-            <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
+            <div className="mt-3 preview-frame">
               <img
                 alt={`Source preview of ${file.name}`}
                 className="max-h-96 max-w-full object-contain"
@@ -244,33 +232,25 @@ export default function FaviconGeneratorWorkspace({ slug }: { slug: string }) {
           </section>
           <section
             aria-labelledby="favicon-package-title"
-            className="rounded-card border border-line bg-panel-muted p-4"
+            className="inset-panel"
           >
-            <h2
-              className="text-base font-bold text-ink"
-              id="favicon-package-title"
-            >
+            <h2 className="content-title" id="favicon-package-title">
               Package contents
             </h2>
-            <label
-              className="mt-4 grid gap-2 text-sm font-semibold text-ink"
-              htmlFor="favicon-site-name"
-            >
-              Site name for web manifest
-              <input
-                className="min-h-11 rounded-control border border-line bg-panel px-3 text-ink"
-                id="favicon-site-name"
-                maxLength={48}
-                onChange={(event) => setSiteName(event.target.value)}
-                value={siteName}
-              />
-            </label>
+            <TextField
+              className="mt-4"
+              id="favicon-site-name"
+              label="Site name for the manifest"
+              maxLength={48}
+              onChange={setSiteName}
+              value={siteName}
+            />
             <ul className="mt-3 grid gap-2 text-sm leading-6 text-ink-muted">
               <li>favicon.ico with 16, 32, and 48 px icons</li>
               <li>PNG icons from 16 px to 512 px</li>
               <li>site.webmanifest and install snippet</li>
             </ul>
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="action-bar">
               <ToolActions label="Favicon generator actions">
                 {status === "processing" ? (
                   <ActionButton
@@ -286,11 +266,7 @@ export default function FaviconGeneratorWorkspace({ slug }: { slug: string }) {
                     Cancel
                   </ActionButton>
                 ) : (
-                  <ActionButton
-                    icon="refresh-cw"
-                    onClick={createPackage}
-                    tone="primary"
-                  >
+                  <ActionButton onClick={createPackage} tone="primary">
                     Create package
                   </ActionButton>
                 )}
@@ -301,27 +277,10 @@ export default function FaviconGeneratorWorkspace({ slug }: { slug: string }) {
         </div>
       ) : null}
 
-      {previewUrl ? (
-        <section aria-labelledby="favicon-preview-title" className="mt-6">
-          <h2
-            className="text-base font-bold text-ink"
-            id="favicon-preview-title"
-          >
-            512 px app icon
-          </h2>
-          <div className="mt-3 flex min-h-40 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3">
-            <img
-              alt="Generated 512 pixel favicon preview"
-              className="size-40 object-contain"
-              src={previewUrl}
-            />
-          </div>
-        </section>
-      ) : null}
       {result ? (
         <FileResult
+          previewUrl={previewUrl}
           analyticsKind="image"
-          downloadTone="primary"
           onClear={clearAll}
           onDownloaded={() =>
             recordToolHistory(slug, "downloaded", { sensitive: false })

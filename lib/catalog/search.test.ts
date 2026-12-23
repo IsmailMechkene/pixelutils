@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getEditDistance,
   getNextSearchIndex,
   groupSearchResults,
   isCatalogSearchIndex,
@@ -106,6 +107,72 @@ describe("searchTools", () => {
     expect(searchTools([lowerWeight, baseTool], "json")).toEqual([
       baseTool,
       lowerWeight,
+    ]);
+  });
+});
+
+describe("typing mistakes", () => {
+  const compressor: ToolDefinition = {
+    ...baseTool,
+    slug: "image-compressor",
+    name: "Image Compressor",
+    keywords: ["compress", "photo"],
+    aliases: ["reduce image size"],
+  };
+  const passwords: ToolDefinition = {
+    ...baseTool,
+    slug: "password-generator",
+    name: "Password Generator",
+    keywords: ["password", "secure"],
+    aliases: ["random password"],
+  };
+  const tools = [baseTool, compressor, passwords];
+  const slugs = (query: string) =>
+    searchTools(tools, query).map((tool) => tool.slug);
+
+  it("measures swaps, gaps, and wrong letters", () => {
+    expect(getEditDistance("jsno", "json", 1)).toBe(1);
+    expect(getEditDistance("pasword", "password", 2)).toBe(1);
+    expect(getEditDistance("imagf", "image", 1)).toBe(1);
+    expect(getEditDistance("json", "image", 1)).toBe(2);
+  });
+
+  it("still finds the tool", () => {
+    expect(slugs("jsno")).toEqual(["json-formatter"]);
+    expect(slugs("compresor")).toEqual(["image-compressor"]);
+    expect(slugs("imgae compress")).toEqual(["image-compressor"]);
+    expect(slugs("pasword genrator")).toEqual(["password-generator"]);
+    expect(slugs("passwrod")).toEqual(["password-generator"]);
+  });
+
+  it("does not guess from very short or unrelated words", () => {
+    expect(slugs("jpn")).toEqual([]);
+    expect(slugs("calendar")).toEqual([]);
+  });
+
+  it("prefers correct spelling over near matches", () => {
+    const text = {
+      ...baseTool,
+      slug: "text",
+      name: "Text tool",
+      keywords: ["text"],
+      aliases: [],
+    };
+    const test = {
+      ...baseTool,
+      slug: "test",
+      name: "Test tool",
+      keywords: ["test"],
+      aliases: [],
+    };
+    expect(searchTools([test, text], "text").map((tool) => tool.slug)).toEqual([
+      "text",
+    ]);
+  });
+
+  it("ignores filler words around the job", () => {
+    expect(slugs("how to compress an image online")).toEqual([
+      "image-compressor",
     ]);
   });
 });

@@ -1,14 +1,16 @@
 "use client";
 
+import { brand } from "@/lib/ui/brand";
+
 const bodyStyle = {
   alignItems: "center",
-  background: "#101014",
-  color: "#f7f7f8",
+  background: brand.canvas,
+  color: brand.ink,
   display: "flex",
   fontFamily: "system-ui, sans-serif",
   justifyContent: "center",
   margin: 0,
-  minHeight: "100vh",
+  minHeight: "100dvh",
   padding: "24px",
 } as const;
 
@@ -18,24 +20,30 @@ export default function GlobalError({ retry }: { retry: () => void }) {
       <body style={bodyStyle}>
         <main style={{ maxWidth: 560, textAlign: "center" }}>
           <title>Unexpected error | PixelUtils</title>
-          <h1 style={{ fontSize: "2rem", letterSpacing: "-0.03em" }}>
-            PixelUtils could not start.
+          <h1
+            style={{
+              fontSize: "2rem",
+              letterSpacing: "-0.03em",
+              fontWeight: 500,
+            }}
+          >
+            PixelUtils could not start
           </h1>
-          <p style={{ color: "#b8b8c2", lineHeight: 1.7 }}>
+          <p style={{ color: brand.inkMuted, lineHeight: 1.7 }}>
             Reload the application to try again. No tool input was uploaded.
           </p>
           <button
             onClick={retry}
             style={{
-              background: "#7c5cff",
+              background: brand.ink,
               border: 0,
-              borderRadius: 12,
-              color: "white",
+              borderRadius: 999,
+              color: brand.panel,
               cursor: "pointer",
-              fontSize: "0.9rem",
-              fontWeight: 700,
-              minHeight: 44,
-              padding: "0 20px",
+              fontSize: "1rem",
+              fontWeight: 500,
+              minHeight: 52,
+              padding: "0 28px",
             }}
             type="button"
           >

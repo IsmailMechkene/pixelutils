@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions -- Dragging a row is a shortcut for a mouse. The move buttons do the same with any input. */
+
 import { useState } from "react";
 
 import {
@@ -10,7 +12,8 @@ import {
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
+import { IconButton } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { formatFileSize } from "@/lib/file-tools/format";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
 import {
@@ -132,31 +135,22 @@ export default function PdfReorderRotateWorkspace({ slug }: { slug: string }) {
         maxSizeBytes={maxPdfFileBytes}
         onFilesChange={selectFile}
       />
-      <div className="mt-4">
-        <ToolNotice title="Private by design" tone="info">
-          Your PDF stays on your device. Pages are copied directly into a new
-          PDF; they are not converted to images.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {file && pages.length ? (
         <section aria-labelledby="pdf-page-editor-title" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              className="text-base font-bold text-ink"
-              id="pdf-page-editor-title"
-            >
+            <h2 className="content-title" id="pdf-page-editor-title">
               Page order and rotation
             </h2>
-            <p className="text-xs text-ink-subtle">
+            <p className="text-sm text-ink-muted">
               {pages.length} {pages.length === 1 ? "page" : "pages"} ·{" "}
               {formatFileSize(file.size)}
             </p>
           </div>
-          <p className="mt-1 text-xs leading-5 text-ink-subtle">
-            Drag pages to reorder them, or use the move buttons. Rotate a page
-            clockwise in 90° steps.
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
+            Move pages with the arrows, or drag them. Each tap on rotate turns a
+            page by 90°.
           </p>
           <ol
             className="mt-4 grid gap-2"
@@ -164,82 +158,77 @@ export default function PdfReorderRotateWorkspace({ slug }: { slug: string }) {
           >
             {pages.map((page, index) => (
               <li
-                className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-panel p-3"
+                className="flex items-center gap-2 rounded-control bg-canvas p-2.5 sm:gap-3"
+                draggable={status !== "processing"}
                 key={page.sourceIndex}
+                onDragEnd={() => setDragIndex(undefined)}
+                onDragOver={(event) => event.preventDefault()}
+                onDragStart={() => setDragIndex(index)}
+                onDrop={(event) => {
+                  if (dragIndex === undefined) return;
+                  event.preventDefault();
+                  changePages(movePdfPageEdit(pages, dragIndex, index));
+                  setDragIndex(undefined);
+                }}
               >
-                <button
-                  aria-label={`Drag source page ${page.sourceIndex + 1}, or drop another page here`}
-                  className="min-h-11 min-w-28 flex-1 cursor-grab rounded-control border border-line px-3 text-left text-xs font-bold text-ink-subtle disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={status === "processing"}
-                  draggable={status !== "processing"}
-                  onDragEnd={() => setDragIndex(undefined)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDragStart={() => setDragIndex(index)}
-                  onDrop={() => {
-                    if (dragIndex !== undefined)
-                      changePages(movePdfPageEdit(pages, dragIndex, index));
-                    setDragIndex(undefined);
-                  }}
-                  type="button"
+                <Icon
+                  className="hidden size-5 shrink-0 cursor-grab text-ink-subtle pointer-fine:block"
+                  name="grip-vertical"
+                />
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-panel text-base font-medium tabular-nums"
                 >
-                  Drag or drop page
-                </button>
-                <div className="min-w-24 flex-1">
-                  <p className="text-sm font-semibold text-ink">
-                    Page {index + 1}{" "}
-                    <span className="font-normal text-ink-subtle">
-                      (source page {page.sourceIndex + 1})
-                    </span>
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-medium">
+                    Page {page.sourceIndex + 1}
                   </p>
-                  <p className="mt-0.5 text-xs text-ink-subtle">
-                    Rotation: {page.rotation}°
+                  <p className="text-sm text-ink-muted">
+                    {page.rotation === 0
+                      ? "Not rotated"
+                      : `Rotated ${page.rotation}°`}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    aria-label={`Move source page ${page.sourceIndex + 1} up`}
-                    className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                <div className="flex shrink-0">
+                  <IconButton
                     disabled={status === "processing" || index === 0}
+                    icon="arrow-up"
+                    label={`Move page ${page.sourceIndex + 1} up`}
                     onClick={() =>
                       changePages(movePdfPageEdit(pages, index, index - 1))
                     }
-                    type="button"
-                  >
-                    Up
-                  </button>
-                  <button
-                    aria-label={`Move source page ${page.sourceIndex + 1} down`}
-                    className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                    tone="quiet"
+                  />
+                  <IconButton
                     disabled={
                       status === "processing" || index === pages.length - 1
                     }
+                    icon="arrow-down"
+                    label={`Move page ${page.sourceIndex + 1} down`}
                     onClick={() =>
                       changePages(movePdfPageEdit(pages, index, index + 1))
                     }
-                    type="button"
-                  >
-                    Down
-                  </button>
-                  <button
-                    aria-label={`Rotate source page ${page.sourceIndex + 1} clockwise`}
-                    className="min-h-11 rounded-control border border-line px-3 text-sm font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                    tone="quiet"
+                  />
+                  <IconButton
                     disabled={status === "processing"}
+                    icon="rotate-cw"
+                    label={`Rotate page ${page.sourceIndex + 1} clockwise`}
                     onClick={() =>
                       changePages(rotatePdfPageEdit(pages, page.sourceIndex))
                     }
-                    type="button"
-                  >
-                    Rotate 90°
-                  </button>
+                    tone="quiet"
+                  />
                 </div>
               </li>
             ))}
           </ol>
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="action-bar">
             <ToolActions label="PDF page editor actions">
               <ActionButton
                 disabled={status === "processing"}
-                icon="file"
                 onClick={saveEditedPdf}
                 tone="primary"
               >
@@ -256,7 +245,6 @@ export default function PdfReorderRotateWorkspace({ slug }: { slug: string }) {
       {result ? (
         <FileResult
           analyticsKind="document"
-          downloadTone="primary"
           onClear={clearAll}
           onDownloaded={() =>
             recordToolHistory(slug, "downloaded", { sensitive: false })

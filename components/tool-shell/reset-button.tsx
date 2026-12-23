@@ -23,7 +23,7 @@ export function ResetButton({
         onReset();
         analytics?.action("reset");
       }}
-      tone="quiet"
+      collapse
     >
       {label}
     </ActionButton>

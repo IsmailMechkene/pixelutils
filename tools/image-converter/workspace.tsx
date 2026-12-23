@@ -7,14 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
 import {
   FilePicker,
   FileResult,
   ProcessingStatus,
 } from "@/components/file-tools";
-import { CustomColorInput } from "@/components/ui/custom-color-input";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { ColorField } from "@/components/ui/color-field";
+import { Slider } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
@@ -264,29 +264,20 @@ export function ImageConverterWorkspace({
         onFilesChange={selectFile}
         expectedOutput="A converted image in the format you select."
       />
-      <div className="mt-4">
-        <ToolNotice title="Metadata" tone="info">
-          Re-encoding may remove optional metadata, such as camera details and
-          location.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
       {file && details && originalUrl && outputType ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="converter-source-title">
             <div className="flex items-baseline justify-between gap-3">
-              <h2
-                className="text-base font-bold text-ink"
-                id="converter-source-title"
-              >
+              <h2 className="content-title" id="converter-source-title">
                 Source image
               </h2>
-              <p className="text-xs text-ink-subtle">
+              <p className="text-sm text-ink-muted">
                 {details.width} × {details.height} px ·{" "}
                 {formatFileSize(file.size)}
               </p>
             </div>
-            <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
+            <div className="mt-3 preview-frame">
               <img
                 alt={`Source preview of ${file.name}`}
                 className="max-h-96 max-w-full object-contain"
@@ -296,16 +287,13 @@ export function ImageConverterWorkspace({
           </section>
           <section
             aria-labelledby="converter-settings-title"
-            className="rounded-card border border-line bg-panel-muted p-4"
+            className="inset-panel"
           >
-            <h2
-              className="text-base font-bold text-ink"
-              id="converter-settings-title"
-            >
+            <h2 className="content-title" id="converter-settings-title">
               Convert to
             </h2>
             <div className="mt-4">
-              <CustomSelect
+              <Select
                 disabled={Boolean(preset?.output)}
                 description={
                   preset?.output
@@ -327,39 +315,25 @@ export function ImageConverterWorkspace({
               {getOutputFormatDescription(outputType)}
             </p>
             {isLossy ? (
-              <label
-                className="mt-4 block text-sm font-semibold text-ink"
-                htmlFor="converter-quality"
-              >
-                Quality{" "}
-                <output className="float-right font-mono text-ink-muted">
-                  {quality}
-                </output>
-                <input
-                  aria-describedby="converter-quality-help"
-                  className="mt-3 w-full accent-accent"
-                  id="converter-quality"
-                  max="100"
-                  min="40"
-                  onChange={(event) => {
-                    setQuality(event.target.valueAsNumber);
-                    clearResult();
-                    if (status === "success") setStatus("ready");
-                  }}
-                  type="range"
-                  value={quality}
-                />
-                <span
-                  className="mt-2 block text-xs font-normal leading-5 text-ink-subtle"
-                  id="converter-quality-help"
-                >
-                  Lower quality usually makes JPG and WebP files smaller.
-                </span>
-              </label>
+              <Slider
+                className="mt-5"
+                help="Lower quality usually makes JPG and WebP files smaller."
+                id="converter-quality"
+                label="Quality"
+                max={100}
+                min={40}
+                onChange={(value) => {
+                  setQuality(value);
+                  clearResult();
+                  if (status === "success") setStatus("ready");
+                }}
+                suffix="%"
+                value={quality}
+              />
             ) : null}
             {outputType === "image/jpeg" ? (
               <div className="mt-4">
-                <CustomColorInput
+                <ColorField
                   id="jpg-background"
                   label="JPG background"
                   onChange={setBackground}
@@ -367,56 +341,36 @@ export function ImageConverterWorkspace({
                 />
               </div>
             ) : null}
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="action-bar">
               <ToolActions label="Image conversion actions">
                 {status === "processing" ? (
                   <ActionButton icon="x" onClick={cancel} tone="quiet">
                     Cancel
                   </ActionButton>
                 ) : (
-                  <ActionButton
-                    icon="refresh-cw"
-                    onClick={convert}
-                    tone="primary"
-                  >
+                  <ActionButton onClick={convert} tone="primary">
                     Convert image
                   </ActionButton>
                 )}
                 <ClearButton disabled={!file} onClear={clearAll} />
               </ToolActions>
             </div>
+            <p className="field-help mt-4">
+              The new file may not keep camera details or location.
+            </p>
           </section>
         </div>
       ) : null}
       {result ? (
-        <>
-          {outputUrl ? (
-            <section aria-labelledby="converter-output-title" className="mt-6">
-              <h2
-                className="text-base font-bold text-ink"
-                id="converter-output-title"
-              >
-                Converted preview
-              </h2>
-              <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
-                <img
-                  alt="Converted preview"
-                  className="max-h-96 max-w-full object-contain"
-                  src={outputUrl}
-                />
-              </div>
-            </section>
-          ) : null}
-          <FileResult
-            analyticsKind="image"
-            downloadTone="primary"
-            onClear={clearAll}
-            onDownloaded={() =>
-              recordToolHistory(slug, "downloaded", { sensitive: false })
-            }
-            result={result}
-          />
-        </>
+        <FileResult
+          previewUrl={outputUrl}
+          analyticsKind="image"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
       ) : null}
     </div>
   );

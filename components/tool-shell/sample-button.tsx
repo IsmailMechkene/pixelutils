@@ -23,7 +23,7 @@ export function SampleButton({
         onSample();
         analytics?.action("sample");
       }}
-      tone="quiet"
+      collapse
     >
       {label}
     </ActionButton>

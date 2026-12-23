@@ -12,9 +12,9 @@ import {
 import { ActionButton } from "@/components/tool-shell/action-button";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
-import { ToolNotice } from "@/components/tool-shell/tool-notice";
-import { CustomColorInput } from "@/components/ui/custom-color-input";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { ColorField } from "@/components/ui/color-field";
+import { Slider, Switch } from "@/components/ui/fields";
+import { Select } from "@/components/ui/select";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
@@ -288,29 +288,19 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
         maxSizeBytes={maxImageCompressorBytes}
         onFilesChange={inspect}
       />
-      <div className="mt-4">
-        <ToolNotice title="Metadata" tone="info">
-          Rotation and flipping create a new image export. Optional original
-          metadata containers, including camera details and location, may not be
-          copied.
-        </ToolNotice>
-      </div>
       <ProcessingStatus message={error || undefined} status={status} />
 
       {file && details && sourceUrl && outputType ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="editor-layout mt-6">
           <section aria-labelledby="rotate-source-title">
-            <h2
-              className="text-base font-bold text-ink"
-              id="rotate-source-title"
-            >
+            <h2 className="content-title" id="rotate-source-title">
               Original image
             </h2>
-            <p className="mt-1 text-xs text-ink-subtle">
+            <p className="mt-1 text-sm text-ink-muted">
               {details.width} × {details.height} px ·{" "}
               {formatFileSize(file.size)}
             </p>
-            <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
+            <div className="mt-3 preview-frame">
               <img
                 alt={`Original preview of ${file.name}`}
                 className="max-h-96 max-w-full object-contain"
@@ -320,16 +310,13 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
           </section>
           <section
             aria-labelledby="rotate-settings-title"
-            className="rounded-card border border-line bg-panel-muted p-4"
+            className="inset-panel"
           >
-            <h2
-              className="text-base font-bold text-ink"
-              id="rotate-settings-title"
-            >
+            <h2 className="content-title" id="rotate-settings-title">
               Transform image
             </h2>
             <div className="mt-4">
-              <CustomSelect
+              <Select
                 id="rotate-degrees"
                 label="Rotation"
                 onChange={(value) => {
@@ -340,40 +327,34 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
                 value={String(rotation)}
               />
             </div>
-            <fieldset className="mt-4 grid gap-3">
-              <legend className="text-sm font-semibold text-ink">Mirror</legend>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-ink">
-                <input
+            <fieldset className="mt-4">
+              <legend className="field-label mb-2">Mirror</legend>
+              <div className="grouped-list">
+                <Switch
                   checked={flipHorizontal}
-                  className="size-4 accent-accent"
-                  onChange={(event) => {
-                    setFlipHorizontal(event.target.checked);
+                  label="Flip horizontally"
+                  onChange={(checked) => {
+                    setFlipHorizontal(checked);
                     clearResult();
                   }}
-                  type="checkbox"
-                />{" "}
-                Flip horizontally
-              </label>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-ink">
-                <input
+                />
+                <Switch
                   checked={flipVertical}
-                  className="size-4 accent-accent"
-                  onChange={(event) => {
-                    setFlipVertical(event.target.checked);
+                  label="Flip vertically"
+                  onChange={(checked) => {
+                    setFlipVertical(checked);
                     clearResult();
                   }}
-                  type="checkbox"
-                />{" "}
-                Flip vertically
-              </label>
+                />
+              </div>
             </fieldset>
             {dimensions ? (
-              <p className="mt-4 text-xs leading-5 text-ink-subtle">
+              <p className="mt-4 text-sm leading-6 text-ink-muted">
                 Output dimensions: {dimensions.width} × {dimensions.height} px
               </p>
             ) : null}
             <div className="mt-4">
-              <CustomSelect
+              <Select
                 id="rotate-output-format"
                 label="Output format"
                 onChange={(value) => {
@@ -385,27 +366,22 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
               />
             </div>
             {lossy ? (
-              <label className="mt-4 block text-sm font-semibold text-ink">
-                Quality{" "}
-                <output className="float-right font-mono text-ink-muted">
-                  {quality}
-                </output>
-                <input
-                  className="mt-3 w-full accent-accent"
-                  max="100"
-                  min="40"
-                  onChange={(event) => {
-                    setQuality(event.target.valueAsNumber);
-                    clearResult();
-                  }}
-                  type="range"
-                  value={quality}
-                />
-              </label>
+              <Slider
+                className="mt-5"
+                label="Quality"
+                max={100}
+                min={40}
+                onChange={(value) => {
+                  setQuality(value);
+                  clearResult();
+                }}
+                suffix="%"
+                value={quality}
+              />
             ) : null}
             {outputType === "image/jpeg" ? (
               <div className="mt-4">
-                <CustomColorInput
+                <ColorField
                   id="rotate-jpg-background"
                   label="JPG background"
                   onChange={setBackground}
@@ -413,7 +389,7 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
                 />
               </div>
             ) : null}
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="action-bar">
               <ToolActions label="Rotate and flip actions">
                 {status === "processing" ? (
                   <ActionButton
@@ -431,7 +407,6 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
                 ) : (
                   <ActionButton
                     disabled={!transformSelected}
-                    icon="refresh-cw"
                     onClick={transform}
                     tone="primary"
                   >
@@ -441,40 +416,22 @@ export default function RotateFlipImageWorkspace({ slug }: { slug: string }) {
                 <ClearButton disabled={!file} onClear={clearAll} />
               </ToolActions>
             </div>
+            <p className="field-help mt-4">
+              The new file may not keep camera details or location.
+            </p>
           </section>
         </div>
       ) : null}
       {result ? (
-        <>
-          <section aria-labelledby="transformed-preview-title" className="mt-6">
-            {outputUrl ? (
-              <>
-                <h2
-                  className="text-base font-bold text-ink"
-                  id="transformed-preview-title"
-                >
-                  Transformed preview
-                </h2>
-                <div className="mt-3 flex min-h-56 items-center justify-center overflow-hidden rounded-card border border-line-strong bg-canvas p-3 sm:min-h-72">
-                  <img
-                    alt="Transformed preview"
-                    className="max-h-96 max-w-full object-contain"
-                    src={outputUrl}
-                  />
-                </div>
-              </>
-            ) : null}
-          </section>
-          <FileResult
-            analyticsKind="image"
-            downloadTone="primary"
-            onClear={clearAll}
-            onDownloaded={() =>
-              recordToolHistory(slug, "downloaded", { sensitive: false })
-            }
-            result={result}
-          />
-        </>
+        <FileResult
+          previewUrl={outputUrl}
+          analyticsKind="image"
+          onClear={clearAll}
+          onDownloaded={() =>
+            recordToolHistory(slug, "downloaded", { sensitive: false })
+          }
+          result={result}
+        />
       ) : null}
     </div>
   );

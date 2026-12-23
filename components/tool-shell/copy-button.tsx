@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AnalyticsCopyTarget } from "@/lib/analytics/schema";
+import { showToast } from "@/lib/ui/toast";
+
+import type { ButtonTone } from "@/components/ui/button";
 
 import { ActionButton } from "./action-button";
 import { useToolAnalytics } from "@/components/analytics/tool-analytics-boundary";
@@ -10,6 +13,7 @@ interface CopyButtonProps {
   value: string;
   disabled?: boolean;
   label?: string;
+  tone?: ButtonTone;
   analyticsTarget?: AnalyticsCopyTarget;
   onCopied?: () => void;
   onError?: (message: string) => void;
@@ -19,6 +23,7 @@ export function CopyButton({
   value,
   disabled = false,
   label = "Copy",
+  tone,
   analyticsTarget = "output",
   onCopied,
   onError,
@@ -44,11 +49,13 @@ export function CopyButton({
       await navigator.clipboard.writeText(value);
       analytics?.copy(analyticsTarget);
       setState("copied");
+      showToast("Copied");
       onCopied?.();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => setState("idle"), 1800);
     } catch (error) {
       setState("failed");
+      showToast("Copy failed");
       onError?.(
         error instanceof Error
           ? error.message
@@ -64,8 +71,7 @@ export function CopyButton({
       disabled={disabled || !value}
       icon={state === "copied" ? "check" : state === "failed" ? "x" : "copy"}
       onClick={copyValue}
-      tone="quiet"
-      aria-live="polite"
+      tone={tone}
     >
       {state === "copied"
         ? "Copied"
