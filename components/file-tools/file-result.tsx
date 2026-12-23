@@ -1,8 +1,9 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- The preview is a local object URL, not a network image. */
+/* eslint-disable jsx-a11y/media-has-caption -- The media is the visitor's own file, and it has no captions. */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { DownloadButton } from "@/components/tool-shell/download-button";
 import { IconButton } from "@/components/ui/button";
@@ -15,12 +16,19 @@ interface FileResultProps {
   onClear?: () => void;
   analyticsKind?: AnalyticsDownloadKind;
   onDownloaded?: () => void;
-  /** Object URL of the finished image. */
+  /** Object URL of the finished image, video or sound. */
   previewUrl?: string;
 }
 
+const audioTypes: Readonly<Record<string, string>> = {
+  "audio/mpeg": "MP3",
+  "audio/mp4": "M4A",
+  "audio/wav": "WAV",
+};
+
 function formatOutputType(mimeType: string) {
   if (mimeType === "application/pdf") return "PDF";
+  if (audioTypes[mimeType]) return audioTypes[mimeType];
   if (mimeType.startsWith("image/")) {
     return mimeType.slice("image/".length).toUpperCase().replace("JPEG", "JPG");
   }
@@ -60,6 +68,46 @@ function InformationList({
   );
 }
 
+/** Lets people check the result. Hidden when the browser cannot show it. */
+function ResultPreview({ mimeType, url }: { mimeType: string; url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const onError = () => setFailed(true);
+  if (mimeType.startsWith("audio/")) {
+    return (
+      <audio
+        aria-label="The finished recording"
+        className="mb-5 w-full"
+        controls
+        onError={onError}
+        preload="metadata"
+        src={url}
+      />
+    );
+  }
+  if (mimeType.startsWith("video/")) {
+    return (
+      <video
+        aria-label="The finished video"
+        className="mb-5 aspect-video max-h-112 w-full rounded-field bg-black"
+        controls
+        onError={onError}
+        playsInline
+        preload="metadata"
+        src={url}
+      />
+    );
+  }
+  return (
+    <img
+      alt="The finished result"
+      className="mb-5 max-h-112 min-h-40 w-full rounded-field bg-white object-contain p-2"
+      onError={onError}
+      src={url}
+    />
+  );
+}
+
 export function FileResult({
   result,
   onClear,
@@ -92,10 +140,10 @@ export function FileResult({
       ref={sectionRef}
     >
       {previewUrl ? (
-        <img
-          alt="The finished result"
-          className="mb-5 max-h-112 min-h-40 w-full rounded-field bg-white object-contain p-2"
-          src={previewUrl}
+        <ResultPreview
+          key={previewUrl}
+          mimeType={result.mimeType}
+          url={previewUrl}
         />
       ) : null}
       <div className="flex flex-wrap items-end justify-between gap-5">

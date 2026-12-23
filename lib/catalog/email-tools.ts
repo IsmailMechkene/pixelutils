@@ -27,6 +27,7 @@ export const emailTools = [
     icon: "mail-open",
     relatedTools: [
       "unknown-file-identifier",
+      "p7m-opener",
       "pdf-portfolio-extractor",
       "merge-pdf",
     ],
@@ -74,7 +75,7 @@ export const emailTools = [
       {
         question: "Can it open every .dat file?",
         answer:
-          "No. It opens winmail.dat files, which use the TNEF format. Other programs use the .dat extension for unrelated data, and signed or encrypted email files such as .p7m are not supported.",
+          "No. It opens winmail.dat files, which use the TNEF format. Other programs use the .dat extension for unrelated data, such as video recorders. For signed files ending in .p7m, use the P7M File Opener.",
       },
     ],
     publishedAt: date,
@@ -111,6 +112,7 @@ export const emailTools = [
     icon: "file-question",
     relatedTools: [
       "winmail-dat-opener",
+      "p7m-opener",
       "pdf-portfolio-extractor",
       "image-metadata-viewer",
     ],
@@ -167,6 +169,90 @@ export const emailTools = [
       title: "ATT00001.bin Opener - Identify an Unknown File",
       description:
         "Got ATT00001.bin or a file that will not open? See what it really is, how to open it, and save it with the right name. Free, and nothing is uploaded.",
+    },
+    status: "published",
+  },
+  {
+    slug: "p7m-opener",
+    name: "P7M File Opener",
+    shortDescription:
+      "Open signed .p7m and .p7s files and save the document inside.",
+    longDescription:
+      "A .p7m file is a normal document or email wrapped in a digital signature, so PDF readers and phones refuse it. Open it here to save the original PDF, XML or other file and see who signed it. No certificate, signature program or upload needed.",
+    category: "email",
+    keywords: [
+      "P7M opener",
+      "open P7M file",
+      "P7M to PDF",
+      "smime.p7m",
+      "P7S file",
+    ],
+    aliases: [
+      "P7M viewer",
+      "aprire file P7M",
+      "P7M in PDF",
+      "open P7S file",
+      "CAdES viewer",
+    ],
+    icon: "file-badge",
+    relatedTools: [
+      "unknown-file-identifier",
+      "winmail-dat-opener",
+      "xml-formatter-validator",
+    ],
+    featured: false,
+    searchWeight: 85,
+    privacyNote:
+      "The signed file is opened on your device, so contracts and invoices are never uploaded.",
+    browserProcessing: true,
+    sensitive: true,
+    inputType: "file",
+    outputType: "file",
+    usageSteps: [
+      "Save the .p7m or .p7s file to your device, then choose it here.",
+      "Download the original document, or read the signed email and save its attachments.",
+      "Check the names of the signers. Keep the .p7m as well, because it carries the signature.",
+    ],
+    examples: [
+      {
+        name: "Read a signed contract from Italy",
+        input: "contratto.pdf.p7m",
+        output: "contratto.pdf, and the name of the person who signed it",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is a .p7m file?",
+        answer:
+          "It is a container that holds a document together with one or more digital signatures. Italian public offices, companies and lawyers use it for contracts, tenders and electronic invoices. Email programs use the same format for signed messages, usually named smime.p7m.",
+      },
+      {
+        question: "Can I just remove the .p7m ending?",
+        answer:
+          "Sometimes a PDF reader then opens the file, because it skips the signature data around the document. Often it reports a damaged file instead. This tool takes the document out properly.",
+      },
+      {
+        question: "Does it check that the signature is valid?",
+        answer:
+          "No. It shows the names written in the file, but does not verify them. When validity matters, for example before you pay or sign something, use an official verification service or the program of a certificate provider.",
+      },
+      {
+        question: "Why does it say that my smime.p7m is encrypted?",
+        answer:
+          "The same file name is used for signed and for encrypted emails. An encrypted one can only be opened by the person it was sent to, in a mail program that holds their private key. No website can open it for you.",
+      },
+      {
+        question: "What is the difference between .p7m and .p7s?",
+        answer:
+          "A .p7m usually contains the document. A .p7s is usually only the signature, and the document is a separate file sent with it. Some programs mix the two up, so this tool checks the content and tells you which one you have.",
+      },
+    ],
+    publishedAt: date,
+    updatedAt: date,
+    seo: {
+      title: "P7M File Opener - Open P7M Files Online Free",
+      description:
+        "Open a .p7m or smime.p7m file and save the PDF, XML or email inside, with the signer names. Free, works on any device, and nothing is uploaded.",
     },
     status: "published",
   },

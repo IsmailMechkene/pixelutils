@@ -848,7 +848,10 @@ export const guideRegistry: readonly GuideDefinition[] = [
     updatedAt: "2026-12-23",
     primaryToolSlug: "unknown-file-identifier",
     relatedToolSlugs: ["winmail-dat-opener", "image-converter"],
-    relatedGuideSlugs: ["what-is-winmail-dat-and-how-to-open-it"],
+    relatedGuideSlugs: [
+      "what-is-winmail-dat-and-how-to-open-it",
+      "how-to-open-a-p7m-file",
+    ],
     sections: [
       {
         id: "where-the-name-comes-from",
@@ -893,6 +896,184 @@ export const guideRegistry: readonly GuideDefinition[] = [
         paragraphs: [
           "People who send from a normal mail app can attach the file again, check that its name has an ending, and put it at the end of the message instead of between lines of text.",
           "For scanners, web shops and other automatic systems, the setting to fix is the file name in the email's Content-Disposition header. The person who runs the system will know where to find it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "open-qta-voice-memos-on-any-device",
+    title: "What is a .qta file and how do you open it?",
+    description:
+      "Voice memos from newer iPhones can end in .qta and refuse to play on Windows or Android. Learn what the file holds and how to turn it into an MP3.",
+    summary:
+      "A .qta file is a voice memo in a newer Apple container. The recording is fine. It only needs a format that other devices know.",
+    category: "Audio guide",
+    readingTime: "3 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "qta-to-mp3",
+    relatedToolSlugs: ["unknown-file-identifier"],
+    relatedGuideSlugs: ["convert-dav-cctv-footage-to-mp4"],
+    sections: [
+      {
+        id: "why-qta",
+        heading: "Why your voice memo ends in .qta",
+        paragraphs: [
+          "For years, Voice Memos saved every recording as .m4a, which nearly everything plays. QTA, short for QuickTime Audio, arrived with features that need more than one sound track: recording a voice on top of music, and spatial audio.",
+          "The iPhone chooses the format when you record. That is why one memo from the same phone can be .m4a and the next one .qta, and why sharing it again does not change anything.",
+        ],
+      },
+      {
+        id: "convert",
+        heading: "Turn it into an MP3",
+        paragraphs: [
+          "The QTA to MP3 Converter reads the file on your device. This matters for interviews, lectures, medical talks and other recordings that you would not send to a stranger's server.",
+        ],
+        steps: [
+          "In Voice Memos, open the recording, choose Share, and pick Save to Files. You can also send it to your computer.",
+          "Choose the .qta file in the converter.",
+          "Keep MP3 for sending and sharing, or pick M4A to keep the original sound.",
+          "Listen to the result on the page, then download it.",
+        ],
+      },
+      {
+        id: "layers",
+        heading: "Memos with layers",
+        paragraphs: [
+          "If you recorded on top of another recording, the file holds both takes separately. A simple converter may give you only one of them, so a song idea comes back without the guitar or without the voice.",
+          "Check the number of layers shown after you choose the file. Mix them for listening, or save each layer on its own if you want to continue in a music program.",
+        ],
+      },
+      {
+        id: "on-a-mac",
+        heading: "If you have a Mac",
+        paragraphs: [
+          "QuickTime Player on an up-to-date Mac can open the memo too. Choose File, Export As, Audio Only to get an .m4a file. That is handy for a single recording, but it does not make an MP3.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "convert-dav-cctv-footage-to-mp4",
+    title: "How to open .dav and .264 security camera footage",
+    description:
+      "Footage from a camera or DVR often ends in .dav, .264 or .h265 and will not play. Learn how to watch it, convert it to MP4 and keep it usable as evidence.",
+    summary:
+      "Recorders save video in their own wrapper. The picture inside is usually ordinary, and it can move to an MP4 without losing quality.",
+    category: "Video guide",
+    readingTime: "4 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "dav-to-mp4",
+    relatedToolSlugs: ["video-compressor", "mkv-to-mp4"],
+    relatedGuideSlugs: ["open-qta-voice-memos-on-any-device"],
+    sections: [
+      {
+        id: "why-it-does-not-play",
+        heading: "Why the footage does not play",
+        paragraphs: [
+          "A recorder writes video day and night, so it uses a format that survives a power cut and stores the time of every picture. Dahua recorders, which are sold under many other names, call theirs .dav. Others write bare video data with endings such as .264 or .h265.",
+          "Phones and standard players look for an MP4 or a similar wrapper and give up when they find something else. The file is not broken.",
+        ],
+      },
+      {
+        id: "convert",
+        heading: "Convert it without uploading it",
+        paragraphs: [
+          "Camera footage shows people, homes and number plates, so think twice before you send it to an online converter. The DAV to MP4 Converter does the work in your browser and copies the picture as it is.",
+        ],
+        steps: [
+          "Export the time range you need from the recorder. Short clips are easier to handle.",
+          "Copy the file to a computer. Phones may run out of memory with long recordings.",
+          "Choose it in the DAV to MP4 Converter and select Create MP4.",
+          "Play the result. If it runs too fast or too slow, change the speed setting and convert again.",
+        ],
+      },
+      {
+        id: "h265",
+        heading: "When the MP4 shows only sound or a black picture",
+        paragraphs: [
+          "Newer cameras record in H.265 to save space. iPhones, Macs and VLC play it, but some browsers and older Windows PCs do not. The converter tells you when this is the case and offers a second version that plays everywhere.",
+          "That second version is encoded again, which takes longer and reduces large pictures. Use it for sharing, and keep the first one for detail.",
+        ],
+      },
+      {
+        id: "evidence",
+        heading: "If the police or an insurer needs it",
+        paragraphs: [
+          "Keep the file exactly as the recorder exported it, and do not rename or edit it. Hand over the original together with the MP4, which is only there to make viewing easy.",
+          "Recorders overwrite old footage, often after a few days or weeks. Export first and convert later. Write down the date, the camera, and how far the recorder's clock was off.",
+        ],
+      },
+      {
+        id: "not-recognised",
+        heading: "When nothing opens the file",
+        paragraphs: [
+          "Some recorders encrypt their exports or use a format known only to their maker. Look in the export window for MP4 or AVI, and for an encryption or password option that you can turn off. Many recorders also place a small player next to the exported video.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-open-a-p7m-file",
+    title: "How to open a .p7m file and get the PDF inside",
+    description:
+      "A .p7m file is a signed document or email. Learn how to take out the PDF or XML, what smime.p7m means, and when nobody but the recipient can open it.",
+    summary:
+      "The document you need is inside the file, wrapped in a digital signature. You can take it out without a certificate, unless the file is encrypted.",
+    category: "Email guide",
+    readingTime: "4 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "p7m-opener",
+    relatedToolSlugs: ["unknown-file-identifier", "winmail-dat-opener"],
+    relatedGuideSlugs: ["what-is-att00001-bin"],
+    sections: [
+      {
+        id: "what-it-is",
+        heading: "What you have received",
+        paragraphs: [
+          "P7M is a container for digital signatures. The sender signed a normal file, for example contract.pdf, and the signature program saved the document and the signature together as contract.pdf.p7m.",
+          "It is most common in Italy, where public offices, courts and companies sign documents and electronic invoices this way. A foreign supplier or applicant often meets the format for the first time there.",
+        ],
+      },
+      {
+        id: "open-it",
+        heading: "Take the document out",
+        paragraphs: [
+          "The P7M File Opener unwraps the file on your device. If several people signed one after the other, it removes every layer in one go.",
+        ],
+        steps: [
+          "Save the .p7m file from the email or website.",
+          "Choose it in the P7M File Opener.",
+          "Download the document. It gets its normal name back, such as contract.pdf.",
+          "Store the .p7m too. Without it, you cannot show that the document was signed.",
+        ],
+      },
+      {
+        id: "smime",
+        heading: "When the attachment is called smime.p7m",
+        paragraphs: [
+          "This name comes from email programs. The whole message was signed or encrypted, and your mail app does not support that, so it shows the wrapper as an attachment.",
+          "If the message was only signed, you can read it here together with its attachments. If it was encrypted, only the recipient's own private key opens it. In that case, use the mail program where your certificate is installed, or ask the sender for an unencrypted copy.",
+        ],
+      },
+      {
+        id: "validity",
+        heading: "Reading is not the same as verifying",
+        paragraphs: [
+          "Opening the file shows what was signed and which name the signature carries. It does not prove that the signature is genuine, that the certificate was valid on that day, or that it has legal effect.",
+          "Before you rely on it, check the .p7m with an official verification service. Certificate providers and several public bodies in the EU offer one free of charge.",
+        ],
+      },
+      {
+        id: "p7s",
+        heading: "If you only have a .p7s file",
+        paragraphs: [
+          "A .p7s file is normally just the signature. The document travels next to it as a second file, and that one opens as usual. If you cannot find it, ask the sender, because it cannot be rebuilt from the signature.",
         ],
       },
     ],

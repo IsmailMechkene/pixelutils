@@ -59,6 +59,9 @@ describe("binary files", () => {
     ["\0\0\0\x18ftypisom\0\0\0\0", "mp4"],
     ["\0\0\0\x14ftypqt  \0\0\0\0", "mov"],
     ["\0\0\0\x18ftypM4A \0\0\0\0", "m4a"],
+    ["\0\0\0\x10ftypqt  \0\0\0\0\0\0\0\x18moov....hdlr....soun", "qta"],
+    ["\0\0\0\x10ftypqt  \0\0\0\0\0\0\0\x20moov....hdlr....soun....vide", "mov"],
+    ["DHAV\xfd\0\0\0", "dav"],
     ["RIFF\x24\0\0\0WAVEfmt ", "wav"],
     ["RIFF\x24\0\0\0WEBPVP8 ", "webp"],
     ["\x1aE\xdf\xa3\x01\0\0\0B\x82\x88matroska", "mkv"],
@@ -70,6 +73,13 @@ describe("binary files", () => {
     ["0\x82\x10\0\x06\x09*\x86H\x86\xf7\x0d\x01\x07\x02", "p7m"],
   ])("names %j", (content, extension) => {
     expect(extensionOf(latin1(content))).toBe(extension);
+  });
+
+  it("names the outer format of a file that holds a PDF", () => {
+    const signed = "0\x82\x10\0\x06\x09*\x86H\x86\xf7\x0d\x01\x07\x02";
+    expect(extensionOf(latin1(`${signed}\0\0%PDF-1.7\n`))).toBe("p7m");
+    expect(extensionOf(zip({ "a.pdf": "%PDF-1.7\n" }))).toBe("zip");
+    expect(extensionOf(latin1("\x01\0junk%PDF-1.7\n"))).toBe("pdf");
   });
 
   it("does not mistake other data for a known format", () => {

@@ -40,6 +40,9 @@ import {
   FileClock,
   FolderOpen,
   FileQuestionMark,
+  FileHeadphone,
+  FileBadge,
+  Cctv,
   type LucideIcon,
 } from "lucide-react";
 
@@ -87,4 +90,7 @@ export const toolIcons = {
   "file-clock": FileClock,
   "folder-open": FolderOpen,
   "file-question": FileQuestionMark,
+  "file-audio": FileHeadphone,
+  "file-badge": FileBadge,
+  cctv: Cctv,
 } satisfies Record<ToolIconId, LucideIcon>;

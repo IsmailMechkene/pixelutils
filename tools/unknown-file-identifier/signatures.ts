@@ -341,6 +341,14 @@ export const signatures: readonly Signature[] = [
     mimeType: "video/x-ms-asf",
     advice: "Windows Media Player and VLC play it.",
   },
+  ...["DHAV", "DAHUA", "IMKH"].map((magic) => ({
+    magic,
+    label: "a security camera recording",
+    extensions: magic === "IMKH" ? ["mp4"] : ["dav"],
+    mimeType: "application/octet-stream",
+    advice: "Normal players often refuse it. Convert it to MP4 to watch it.",
+    toolSlug: "dav-to-mp4" as const,
+  })),
   {
     magic: "FLV\x01",
     label: "a Flash video",

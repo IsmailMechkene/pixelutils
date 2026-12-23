@@ -5,7 +5,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { FilePicker, ProcessingStatus } from "@/components/file-tools";
+import {
+  FilePicker,
+  ProcessingStatus,
+  ReadableText,
+} from "@/components/file-tools";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { DownloadButton } from "@/components/tool-shell/download-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
@@ -231,16 +235,10 @@ export default function UnknownFileIdentifierWorkspace() {
               <h2 className="content-title" id="content-preview-title">
                 What it says
               </h2>
-              <p
-                aria-label="Text in the file"
-                className="mt-3 max-h-96 overflow-auto rounded-control bg-canvas p-4 text-base leading-7 wrap-anywhere whitespace-pre-wrap"
-                role="region"
-                // Keyboard users need focus to scroll long text.
-                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                tabIndex={0}
-              >
-                {result.previewText}
-              </p>
+              <ReadableText
+                label="Text in the file"
+                text={result.previewText}
+              />
             </section>
           ) : null}
 

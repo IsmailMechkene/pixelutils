@@ -13,7 +13,7 @@ export const videoTools = [
     keywords: ["video compressor", "compress video", "reduce video file size"],
     aliases: ["video size reducer", "shrink video", "compress MP4"],
     icon: "shrink",
-    relatedTools: ["mkv-to-mp4"],
+    relatedTools: ["mkv-to-mp4", "dav-to-mp4"],
     featured: true,
     searchWeight: 95,
     privacyNote:
@@ -70,7 +70,7 @@ export const videoTools = [
     keywords: ["MKV to MP4", "convert MKV to MP4", "MKV converter"],
     aliases: ["MKV converter", "Matroska to MP4", "change MKV to MP4"],
     icon: "video",
-    relatedTools: ["video-compressor"],
+    relatedTools: ["video-compressor", "dav-to-mp4"],
     featured: true,
     searchWeight: 94,
     privacyNote:

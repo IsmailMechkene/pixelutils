@@ -4,6 +4,7 @@ import { phaseFourTools } from "./phase-four-tools";
 import { imageConversionTools } from "./image-conversion-tools";
 import { videoTools } from "./video-tools";
 import { adobePdfTools } from "./adobe-pdf-tools";
+import { cameraAudioTools } from "./camera-audio-tools";
 import { emailTools } from "./email-tools";
 import type { CategoryDefinition, ToolDefinition } from "./types";
 import { assertValidRegistry } from "./validation";
@@ -174,18 +175,19 @@ export const categoryRegistry = [
   },
   {
     slug: "video",
-    name: "Video",
-    shortDescription: "Compress videos and convert MKV to MP4.",
+    name: "Video & Audio",
+    collectionName: "Video and audio tools",
+    shortDescription: "Convert video, camera footage and voice memos.",
     description:
-      "Private browser-based video tools for common file conversions, with clear compatibility and size limits.",
+      "Private browser-based tools that make videos, security camera footage and voice memos play on any device, with clear size limits.",
     selectionGuide:
-      "Use MKV to MP4 when a phone, TV or editor refuses your file. It keeps the original video and audio when they are compatible and only offers re-encoding when it is needed. Use the Video Compressor when the file plays fine but is too large to send.",
+      "Use MKV to MP4 when a phone, TV or editor refuses your file. It keeps the original video and audio when they are compatible and only offers re-encoding when it is needed. Use the Video Compressor when the file plays fine but is too large to send. DAV to MP4 is for exports from security cameras and recorders, and QTA to MP3 is for iPhone voice memos that will not open elsewhere.",
     icon: "video",
     order: 5,
     seo: {
-      title: "Free Video Tools: Compress and Convert to MP4",
+      title: "Free Video and Audio Tools: Convert, Compress",
       description:
-        "Compress videos and convert MKV to MP4 without uploading them. Free video tools that run in your browser, with clear size and compatibility limits.",
+        "Compress videos, convert MKV and security camera files to MP4, or turn iPhone voice memos into MP3. Free tools that never upload your recordings.",
     },
   },
   {
@@ -196,13 +198,13 @@ export const categoryRegistry = [
     description:
       "Private tools for opening email files that arrive in a format your phone, Mac, or webmail does not understand.",
     selectionGuide:
-      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. Use the Unknown File Identifier for ATT00001.bin and other attachments whose name does not say what they are.",
+      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. Use the P7M File Opener for signed documents and emails that end in .p7m. Use the Unknown File Identifier for ATT00001.bin and other attachments whose name does not say what they are.",
     icon: "mail",
     order: 12,
     seo: {
-      title: "Open Email Files: winmail.dat, ATT00001.bin",
+      title: "Open Email Files: winmail.dat, P7M, ATT00001.bin",
       description:
-        "Open winmail.dat attachments or find out what ATT00001.bin and other unknown files really are. Free email file tools that never upload your mail.",
+        "Open winmail.dat and signed .p7m attachments, or find out what ATT00001.bin really is. Free email file tools that never upload your mail.",
     },
   },
 ] as const satisfies readonly CategoryDefinition[];
@@ -807,6 +809,7 @@ export const toolRegistry = [
   ...phaseFourTools,
   ...imageConversionTools,
   ...videoTools,
+  ...cameraAudioTools,
   ...adobePdfTools,
   ...emailTools,
 ] as const satisfies readonly ToolDefinition[];

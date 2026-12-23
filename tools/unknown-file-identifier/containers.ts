@@ -389,6 +389,25 @@ export function identifyCompoundFile(data: Uint8Array): FileKind {
   };
 }
 
+/** True when the track list of a QuickTime file names sound but no picture. */
+function hasOnlySound(data: Uint8Array) {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  let offset = 0;
+  while (offset + 16 <= data.length) {
+    let size = view.getUint32(offset);
+    if (size === 1) size = Number(view.getBigUint64(offset + 8));
+    if (size < 8) return false;
+    if (latin1(data.subarray(offset + 4, offset + 8)) === "moov") {
+      const tracks = new TextDecoder("windows-1252").decode(
+        data.subarray(offset, offset + size),
+      );
+      return tracks.includes("soun") && !tracks.includes("vide");
+    }
+    offset += size;
+  }
+  return false;
+}
+
 /** MP4, MOV, HEIC and other formats that name their brand after "ftyp". */
 export function identifyIsoMedia(data: Uint8Array): FileKind {
   const brand = latin1(data.subarray(8, 12)).trim();
@@ -425,6 +444,17 @@ export function identifyIsoMedia(data: Uint8Array): FileKind {
       extensions: ["m4a", "m4b"],
       mimeType: "audio/mp4",
       advice: "iPhone voice memos use this format. Any music app plays it.",
+      toolSlug: "qta-to-mp3",
+    };
+  }
+  if (/^qta?$/.test(brand) && hasOnlySound(data)) {
+    return {
+      label: "an iPhone voice memo",
+      extensions: ["qta", "mov"],
+      mimeType: "audio/quicktime",
+      advice:
+        "Recent Apple devices play it. Convert it for Windows, Android and other apps.",
+      toolSlug: "qta-to-mp3",
     };
   }
   if (brand === "qt") {
@@ -493,11 +523,12 @@ export function identifyDer(data: Uint8Array): FileKind | undefined {
   const head = latin1(data.subarray(0, 32));
   if (head.includes(signedDataId)) {
     return {
-      label: "a digital signature or signed email",
+      label: "a digitally signed file",
       extensions: ["p7m", "p7s"],
       mimeType: "application/pkcs7-mime",
       advice:
-        "It proves who sent the email and is not a document by itself. If the message or its attachments are missing, open the email in Outlook, Apple Mail or Thunderbird.",
+        "It holds a signature, and usually the signed document or email as well. Ordinary apps cannot open it.",
+      toolSlug: "p7m-opener",
     };
   }
   if (head.includes(envelopedDataId)) {

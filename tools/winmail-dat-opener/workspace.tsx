@@ -6,6 +6,7 @@ import {
   ExtractedFiles,
   FilePicker,
   ProcessingStatus,
+  ReadableText,
 } from "@/components/file-tools";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { CopyButton } from "@/components/tool-shell/copy-button";
@@ -130,16 +131,7 @@ export default function WinmailDatOpenerWorkspace() {
               ) : null}
               {message.text ? (
                 <>
-                  <p
-                    aria-label="Message text"
-                    className="mt-3 max-h-96 overflow-auto rounded-control bg-canvas p-4 text-base leading-7 wrap-anywhere whitespace-pre-wrap"
-                    role="region"
-                    // Keyboard users need focus to scroll long messages.
-                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                    tabIndex={0}
-                  >
-                    {message.text}
-                  </p>
+                  <ReadableText label="Message text" text={message.text} />
                   <div className="mt-2">
                     <ToolActions label="Message actions">
                       <CopyButton value={message.text} />

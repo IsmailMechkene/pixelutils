@@ -13,6 +13,9 @@ export interface ToolWorkspaceProps {
 // tool its own script. The page then loads only the tool it shows. Add an entry
 // in the same change that publishes the tool.
 export const toolWorkspaces = {
+  "qta-to-mp3": dynamic(() => import("./qta-to-mp3/workspace")),
+  "dav-to-mp4": dynamic(() => import("./dav-to-mp4/workspace")),
+  "p7m-opener": dynamic(() => import("./p7m-opener/workspace")),
   "please-wait-pdf-opener": dynamic(
     () => import("./please-wait-pdf-opener/workspace"),
   ),

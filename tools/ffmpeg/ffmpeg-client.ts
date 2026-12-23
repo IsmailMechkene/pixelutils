@@ -18,6 +18,12 @@ export interface FfmpegEngine {
   ffprobe: (args: string[], timeout?: number) => Promise<number>;
   readFile: (path: string) => Promise<Uint8Array | string>;
   deleteFile: (path: string) => Promise<boolean>;
+  createDir: (path: string) => Promise<boolean>;
+  mount: (
+    fsType: "WORKERFS",
+    options: { blobs: { name: string; data: Blob }[] },
+    mountPoint: string,
+  ) => Promise<boolean>;
   terminate: () => void;
 }
 
@@ -64,7 +70,10 @@ export async function createFfmpegEngine(
   }
 
   const { FFmpeg } = await import("@ffmpeg/ffmpeg");
-  const engine = new FFmpeg();
+  // The package names its file systems with an enum. Plain strings spare the
+  // tools a runtime import of the package.
+  const engine = new FFmpeg() as unknown as FfmpegEngine &
+    Pick<InstanceType<typeof FFmpeg>, "load">;
   const wasmUrl = URL.createObjectURL(wasm);
   try {
     await engine.load({

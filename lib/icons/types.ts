@@ -40,6 +40,9 @@ export const toolIconIds = [
   "file-clock",
   "folder-open",
   "file-question",
+  "file-audio",
+  "file-badge",
+  "cctv",
 ] as const;
 
 export type ToolIconId = (typeof toolIconIds)[number];

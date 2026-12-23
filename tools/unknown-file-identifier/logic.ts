@@ -140,17 +140,22 @@ export function identifyFile(data: Uint8Array<ArrayBuffer>): Identification {
   if (data.length === 0) throw new UnknownFileError("empty");
   if (data.every((value) => value === 0)) throw new UnknownFileError("blank");
 
+  const text = readText(data);
+  if (text === undefined) {
+    // A signed file or a ZIP can hold a PDF near its start, so the outer
+    // format comes first.
+    return {
+      kind: identifyBinary(data) ?? identifyPdf(data),
+      data,
+      decoded: false,
+    };
+  }
   const pdf = identifyPdf(data);
   if (pdf) return { kind: pdf, data, decoded: false };
 
-  const text = readText(data);
-  if (text === undefined) {
-    return { kind: identifyBinary(data), data, decoded: false };
-  }
-
   const packed = data.length <= maxFullTextBytes * 4 && decodeBase64(text);
   if (packed) {
-    const kind = identifyPdf(packed) ?? identifyBinary(packed);
+    const kind = identifyBinary(packed) ?? identifyPdf(packed);
     if (kind) return { kind, data: packed, decoded: true };
   }
   return { kind: identifyText(text), data, decoded: false, text };
