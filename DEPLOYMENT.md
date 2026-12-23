@@ -90,9 +90,8 @@ Windows symlink limitation in OpenNext's Turbopack trace transformation.
 - [ ] Verify no `.map` URL is published unless deliberately enabled.
 - [ ] Check browser developer tools for CSP violations and unexpected external
       requests in both light and dark themes.
-- [ ] Verify that the only analytics request is Cloudflare Web Analytics
-      (`/cdn-cgi/rum`), that it holds no tool content, and that ad requests are
-      absent. Turn it off in the Cloudflare dashboard under Web Analytics.
+- [ ] Verify analytics and ad requests are absent under the default
+      configuration.
 - [ ] Exercise the error and offline/network-failure experience without
       exposing tool contents in logs or URLs.
 

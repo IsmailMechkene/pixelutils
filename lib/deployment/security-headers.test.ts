@@ -41,21 +41,12 @@ describe("production security headers", () => {
     expect(contentSecurityPolicy).toContain("script-src-attr 'none'");
   });
 
-  it("allows only the Cloudflare analytics script from another site", () => {
-    for (const policy of [contentSecurityPolicy, ffmpegContentSecurityPolicy]) {
-      expect(policy.match(/https?:\/\/[^\s;]+/g)).toEqual([
-        "https://static.cloudflareinsights.com",
-      ]);
-      expect(policy).toMatch(
-        /script-src [^;]*https:\/\/static\.cloudflareinsights\.com/,
-      );
-      expect(policy).toContain("connect-src 'self';");
-    }
-  });
-
   it("scopes WASM compilation permission to FFmpeg routes and assets", () => {
     const headers = new Map(
-      createFfmpegSecurityHeaders(true).map(({ key, value }) => [key, value]),
+      createFfmpegSecurityHeaders(true).map(({ key, value }) => [
+        key,
+        value,
+      ]),
     );
 
     expect(contentSecurityPolicy).not.toContain("wasm-unsafe-eval");

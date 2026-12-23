@@ -3,11 +3,6 @@ export interface ResponseHeader {
   readonly value: string;
 }
 
-// Cloudflare adds its Web Analytics script to pages when the option is on in the
-// Cloudflare dashboard. It reports to this site's own /cdn-cgi/rum address, so
-// no other connection is allowed. The privacy page describes what it sends.
-const cloudflareAnalyticsOrigin = "https://static.cloudflareinsights.com";
-
 export const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -18,7 +13,7 @@ export const contentSecurityPolicy = [
   // Next.js bootstrapping and the pre-hydration theme initializer use inline
   // scripts. A nonce-based policy would require per-request rendering and is
   // intentionally avoided while the site remains static-first.
-  `script-src 'self' 'unsafe-inline' ${cloudflareAnalyticsOrigin}`,
+  "script-src 'self' 'unsafe-inline'",
   "script-src-attr 'none'",
   // A few tool controls use React style properties for user-selected colors.
   "style-src 'self' 'unsafe-inline'",
