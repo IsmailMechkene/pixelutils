@@ -37,6 +37,9 @@ export const toolIconIds = [
   "file-stack",
   "contrast",
   "ticket-percent",
+  "file-clock",
+  "folder-open",
+  "file-question",
 ] as const;
 
 export type ToolIconId = (typeof toolIconIds)[number];

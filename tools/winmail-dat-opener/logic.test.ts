@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  isRiskyFilename,
-  parseWinmail,
-  sanitizeFilename,
-  WinmailError,
-} from "./logic";
+import { htmlToText } from "@/lib/file-tools/text";
+
+import { parseWinmail, WinmailError } from "./logic";
 import { decompressRtf, rtfToText } from "./rtf";
-import { htmlToText } from "./text";
 
 const ascii = (value: string) =>
   Uint8Array.from(value, (character) => character.charCodeAt(0));
@@ -208,21 +204,6 @@ describe("parseWinmail", () => {
     );
 
     expect(result.text).toBe("Hi & bye");
-  });
-});
-
-describe("filenames", () => {
-  it("removes paths, control characters, and direction overrides", () => {
-    expect(sanitizeFilename("../../etc/passwd")).toBe("passwd");
-    expect(sanitizeFilename("C:\\Temp\\a:b.txt")).toBe("a_b.txt");
-    expect(sanitizeFilename("report\u202efdp.exe")).toBe("reportfdp.exe");
-    expect(sanitizeFilename("..")).toBe("");
-    expect(sanitizeFilename(`${"a".repeat(300)}.pdf`)).toMatch(/^a{176}\.pdf$/);
-  });
-
-  it("flags files that can run programs", () => {
-    expect(isRiskyFilename("invoice.pdf.EXE")).toBe(true);
-    expect(isRiskyFilename("invoice.pdf")).toBe(false);
   });
 });
 

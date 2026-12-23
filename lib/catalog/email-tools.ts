@@ -25,7 +25,11 @@ export const emailTools = [
       "DAT file from email",
     ],
     icon: "mail-open",
-    relatedTools: ["merge-pdf", "pdf-to-images", "image-converter"],
+    relatedTools: [
+      "unknown-file-identifier",
+      "pdf-portfolio-extractor",
+      "merge-pdf",
+    ],
     featured: false,
     searchWeight: 88,
     privacyNote:
@@ -79,6 +83,90 @@ export const emailTools = [
       title: "Winmail.dat Opener - Open winmail.dat Files Online Free",
       description:
         "Open a winmail.dat file and download the attachments inside. Works on iPhone, Android, Mac and Windows without Outlook, and your file is never uploaded.",
+    },
+    status: "published",
+  },
+  {
+    slug: "unknown-file-identifier",
+    name: "Unknown File Identifier",
+    shortDescription:
+      "Find out what an ATT00001.bin or nameless attachment really is.",
+    longDescription:
+      "Did an email arrive with ATT00001.bin, a .dat file, or an attachment without an ending? This tool looks at the content instead of the name, tells you what the file is and how to open it, and gives you a copy with the right name.",
+    category: "email",
+    keywords: [
+      "ATT00001.bin",
+      "ATT00001",
+      "unknown file type",
+      "open BIN attachment",
+      "identify file type",
+    ],
+    aliases: [
+      "ATT00001.htm",
+      "ATT00002.bin",
+      "file type checker",
+      "file without extension",
+      "what is this file",
+    ],
+    icon: "file-question",
+    relatedTools: [
+      "winmail-dat-opener",
+      "pdf-portfolio-extractor",
+      "image-metadata-viewer",
+    ],
+    featured: false,
+    searchWeight: 81,
+    privacyNote:
+      "The file is checked on your device and never uploaded, so private attachments stay private.",
+    browserProcessing: true,
+    sensitive: true,
+    inputType: "file",
+    outputType: "file",
+    usageSteps: [
+      "Save the attachment from your email, then choose it here.",
+      "Read what the file is and how to open it.",
+      "Save the copy with the right name and open it as usual.",
+    ],
+    examples: [
+      {
+        name: "Open a photo that arrived as a BIN file",
+        input: "ATT00001.bin (2.1 MB)",
+        output: "A JPG photo, saved as ATT00001.jpg",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is ATT00001.bin?",
+        answer:
+          "It is a name your mail program made up because the attachment arrived without one. The content can be anything: a photo, a PDF, a signature picture, or a few lines of text from a mailing list.",
+      },
+      {
+        question: "Which file types does it recognise?",
+        answer:
+          "More than 80, including PDF, photos such as JPG, PNG and HEIC, Word, Excel and PowerPoint files, ZIP and other archives, audio, video, emails, contacts, calendar invitations, and Windows, Mac and Android programs.",
+      },
+      {
+        question: "Is ATT00001.bin a virus?",
+        answer:
+          "Usually not, but the name tells you nothing either way. This tool warns you when a file is a program, a shortcut or a disc image, or can hold macros. It does not scan for viruses, so do not open files you did not expect.",
+      },
+      {
+        question: "Can I just rename the file myself?",
+        answer:
+          "Yes, if you know what it is. Changing the ending does not convert anything; it only tells your device which app to use. That is why the right ending matters.",
+      },
+      {
+        question: "What if the file is not recognised?",
+        answer:
+          "It may be damaged, encrypted, or made by an uncommon program. Save it from the email again, and ask the sender which program they used or for a PDF copy.",
+      },
+    ],
+    publishedAt: date,
+    updatedAt: date,
+    seo: {
+      title: "ATT00001.bin Opener - Identify an Unknown File",
+      description:
+        "Got ATT00001.bin or a file that will not open? See what it really is, how to open it, and save it with the right name. Free, and nothing is uploaded.",
     },
     status: "published",
   },

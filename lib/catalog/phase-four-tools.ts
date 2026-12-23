@@ -264,7 +264,7 @@ export const phaseFourTools = [
     keywords: ["merge PDF", "combine PDF", "join PDF files"],
     aliases: ["PDF merger", "combine PDFs", "join PDFs"],
     icon: "combine",
-    relatedTools: ["split-pdf", "images-to-pdf", "winmail-dat-opener"],
+    relatedTools: ["split-pdf", "images-to-pdf", "pdf-portfolio-extractor"],
     featured: true,
     searchWeight: 94,
     privacyNote:

@@ -676,7 +676,7 @@ export const guideRegistry: readonly GuideDefinition[] = [
     updatedAt: "2026-12-23",
     primaryToolSlug: "winmail-dat-opener",
     relatedToolSlugs: ["merge-pdf", "image-converter"],
-    relatedGuideSlugs: ["how-to-merge-pdf-files-in-order"],
+    relatedGuideSlugs: ["what-is-att00001-bin", "how-to-merge-pdf-files-in-order"],
     sections: [
       {
         id: "why-you-received-it",
@@ -716,6 +716,183 @@ export const guideRegistry: readonly GuideDefinition[] = [
           "The lasting fix is on the sender's side. In classic Outlook for Windows, they can open File, Options, Mail, find the Message format section, and set Rich Text messages sent to Internet recipients to convert to HTML format. Menu names can vary between versions.",
           "For a single message, they can choose HTML or Plain Text on the Format Text tab before sending. Sending the files again in a ZIP does not help if the message is still in Rich Text format, because the ZIP is wrapped too.",
           "If it happens to everyone who writes from one company, the cause may be a mail server setting. An Exchange administrator can turn off TNEF for messages sent to outside domains.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "fix-pdf-that-says-please-wait",
+    title: "Why a PDF only says “Please wait” and how to open it",
+    description:
+      "A PDF that says “Please wait… If this message is not eventually replaced” is an Adobe XFA form. Learn why it happens and how to read, fill in and save it.",
+    summary:
+      "The file is not damaged and waiting will not help. The real form is inside, in a format that most PDF apps do not show.",
+    category: "PDF guide",
+    readingTime: "4 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "please-wait-pdf-opener",
+    relatedToolSlugs: ["pdf-portfolio-extractor", "merge-pdf"],
+    relatedGuideSlugs: ["open-a-pdf-portfolio-without-acrobat"],
+    sections: [
+      {
+        id: "why-it-happens",
+        heading: "What the message really means",
+        paragraphs: [
+          "These files are XFA forms, made with a program called Adobe LiveCycle Designer. The PDF contains two things: the real form, written in XFA, and one ordinary page with the “Please wait” text. A program that understands XFA replaces that page with the form. A program that does not shows the page and stops there.",
+          "Chrome, Edge, Safari, Mac Preview and most phone apps belong to the second group. That is why the same file opens for the office that sent it, but not for you.",
+          "Government departments, banks, insurers and universities still use such forms, often for visas, taxes and applications.",
+        ],
+      },
+      {
+        id: "open-it",
+        heading: "Open the form in your browser",
+        paragraphs: [
+          "The “Please Wait” PDF Opener reads the XFA part and rebuilds the pages. The form stays on your device, which matters because these forms ask for passport numbers, income and addresses.",
+        ],
+        steps: [
+          "Download the PDF first. Opening it from the web page only shows the message again.",
+          "Choose the saved file in the “Please Wait” PDF Opener.",
+          "Read the form and fill in the fields you need.",
+          "Select Print or save as PDF, and pick “Save as PDF” as the printer. The copy opens in every PDF app.",
+        ],
+      },
+      {
+        id: "when-you-need-adobe",
+        heading: "When you still need Adobe Reader",
+        paragraphs: [
+          "Some forms contain small programs. They check your answers, add rows, calculate totals, or draw a barcode when you press Validate. Those programs run only in Adobe Reader on Windows or a Mac.",
+          "Many forms from the Canadian immigration service work this way, and an application without the barcode page can be sent back. Use the opener to read such a form and prepare your answers, then complete the final version in Adobe Reader.",
+          "Adobe Reader is free. If it shows “Please wait” as well, the file was probably opened inside the browser. Save it, open Adobe Reader, and choose the file from there.",
+        ],
+      },
+      {
+        id: "for-senders",
+        heading: "If you are the one sending the form",
+        paragraphs: [
+          "Send a flattened copy when people only need to read it: open the form in Adobe Acrobat and print it to PDF. If people have to fill it in, an ordinary PDF form or a web form works on far more devices.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "open-a-pdf-portfolio-without-acrobat",
+    title: "How to open a PDF Portfolio without Acrobat",
+    description:
+      "A cover page that says “For the best experience, open this PDF portfolio in Acrobat” hides the real files. Here is how to save them on any device.",
+    summary:
+      "A PDF Portfolio is a container. The documents you were sent are inside the file, and you can take them out without buying Acrobat.",
+    category: "PDF guide",
+    readingTime: "3 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "pdf-portfolio-extractor",
+    relatedToolSlugs: ["merge-pdf", "please-wait-pdf-opener"],
+    relatedGuideSlugs: [
+      "fix-pdf-that-says-please-wait",
+      "how-to-merge-pdf-files-in-order",
+    ],
+    sections: [
+      {
+        id: "what-it-is",
+        heading: "Why you only see a cover page",
+        paragraphs: [
+          "Acrobat can pack several files into one PDF. They can be PDFs, spreadsheets, drawings, photos or emails, and each keeps its own format. The result is called a PDF Portfolio.",
+          "The only real page in it is a cover sheet that asks you to use Acrobat. Browsers and phone apps show that sheet and say nothing about the files behind it, so it looks as if the sender forgot them.",
+        ],
+      },
+      {
+        id: "save-the-files",
+        heading: "Save the files inside",
+        paragraphs: [
+          "The PDF Portfolio Extractor lists the packed files and lets you save them. Nothing is uploaded, so it is suitable for contracts and tenders.",
+        ],
+        steps: [
+          "Save the PDF to your device and choose it in the PDF Portfolio Extractor.",
+          "Check the list. Files that can run programs are marked.",
+          "Download single files, or save everything as a ZIP.",
+          "If you want one ordinary document, combine the extracted PDFs with Merge PDF.",
+        ],
+      },
+      {
+        id: "other-attachments",
+        heading: "Attachments in ordinary PDFs",
+        paragraphs: [
+          "A normal PDF can carry files too. Accountants attach spreadsheets, architects attach drawings, and electronic invoices such as ZUGFeRD and Factur-X attach the invoice data as XML. Many viewers never mention them.",
+          "The extractor finds these as well, including files that someone pinned to a page with a paper-clip note.",
+        ],
+      },
+      {
+        id: "nothing-found",
+        heading: "If no files are found",
+        paragraphs: [
+          "Check whether the documents are links instead. Some senders put download links on the page, and those need to be opened in a browser.",
+          "A mail filter may also have removed the packed files on the way. Ask the sender for a ZIP or for separate attachments.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "what-is-att00001-bin",
+    title: "What is ATT00001.bin and how do you open it?",
+    description:
+      "ATT00001.bin is an attachment that lost its name on the way. Find out what is inside, how to open it safely, and how the sender can prevent it.",
+    summary:
+      "The name comes from your mail program, not from the sender. The content decides how to open it, and it is often just a picture or a line of text.",
+    category: "Email guide",
+    readingTime: "4 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "unknown-file-identifier",
+    relatedToolSlugs: ["winmail-dat-opener", "image-converter"],
+    relatedGuideSlugs: ["what-is-winmail-dat-and-how-to-open-it"],
+    sections: [
+      {
+        id: "where-the-name-comes-from",
+        heading: "Where the name comes from",
+        paragraphs: [
+          "Every part of an email can have a name and a type. When a part arrives without a name, Outlook and Exchange number it: ATT00001, ATT00002 and so on. The ending is a guess. It becomes .bin when the type is unknown, .txt for plain text, and .htm for formatted text.",
+          "So the name says nothing about the content. Two files called ATT00001.bin can have nothing in common.",
+        ],
+      },
+      {
+        id: "what-is-inside",
+        heading: "What is usually inside",
+        paragraphs: [
+          "Often it is something you do not need: a logo from the signature, a mailing list footer, or the text that followed an attachment in an email from an iPhone or Mac.",
+          "Sometimes it is the document you were waiting for, such as a scan from an office printer or a PDF from an automatic system that forgot to name it.",
+        ],
+      },
+      {
+        id: "find-out",
+        heading: "Find out what it is and open it",
+        paragraphs: [
+          "Most formats start with a recognisable pattern. The Unknown File Identifier reads it on your device, names the format, and gives you a copy with the right ending.",
+        ],
+        steps: [
+          "Save the attachment. Do not double-click it in the email.",
+          "Choose it in the Unknown File Identifier.",
+          "Read the result. If it warns about a program or a shortcut, delete the file.",
+          "Otherwise save the renamed copy and open it as usual.",
+        ],
+      },
+      {
+        id: "stay-safe",
+        heading: "How to stay safe",
+        paragraphs: [
+          "An unclear name is not proof of a virus, but be careful with emails you did not expect. A web page (.htm) that asks you to sign in is a common trick to steal passwords.",
+          "Identifying a file is not a virus scan. If you are unsure, ask the sender through another channel, such as a phone call, whether they sent it.",
+        ],
+      },
+      {
+        id: "for-senders",
+        heading: "How the sender can prevent it",
+        paragraphs: [
+          "People who send from a normal mail app can attach the file again, check that its name has an ending, and put it at the end of the message instead of between lines of text.",
+          "For scanners, web shops and other automatic systems, the setting to fix is the file name in the email's Content-Disposition header. The person who runs the system will know where to find it.",
         ],
       },
     ],

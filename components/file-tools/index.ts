@@ -1,3 +1,4 @@
+export { ExtractedFiles } from "./extracted-files";
 export { FileList } from "./file-list";
 export { FilePicker } from "./file-picker";
 export { ReorderableFileList } from "./reorderable-file-list";

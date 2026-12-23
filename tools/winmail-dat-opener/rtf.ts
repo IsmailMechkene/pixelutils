@@ -1,4 +1,4 @@
-import { decodeBytes } from "./text";
+import { decodeBytes } from "@/lib/file-tools/text";
 
 const compressedSignature = 0x75465a4c; // "LZFu"
 const uncompressedSignature = 0x414c454d; // "MELA"

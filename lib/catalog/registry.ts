@@ -3,6 +3,7 @@ import { phaseThreeTools } from "./phase-three-tools";
 import { phaseFourTools } from "./phase-four-tools";
 import { imageConversionTools } from "./image-conversion-tools";
 import { videoTools } from "./video-tools";
+import { adobePdfTools } from "./adobe-pdf-tools";
 import { emailTools } from "./email-tools";
 import type { CategoryDefinition, ToolDefinition } from "./types";
 import { assertValidRegistry } from "./validation";
@@ -162,7 +163,7 @@ export const categoryRegistry = [
     description:
       "Merge, split, rotate and convert PDFs without uploading them to a server.",
     selectionGuide:
-      "Use Merge PDF to combine documents in a set order and Split PDF to pull pages out. Reorder and Rotate fixes scans that came out sideways or in the wrong order. Images to PDF turns photos into one document, and PDF to Images does the reverse.",
+      "Use Merge PDF to combine documents in a set order and Split PDF to pull pages out. Reorder and Rotate fixes scans that came out sideways or in the wrong order. Images to PDF turns photos into one document, and PDF to Images does the reverse. If a PDF only says “Please wait”, or shows a cover page that asks for Acrobat, use the “Please Wait” PDF Opener or the PDF Portfolio Extractor.",
     icon: "file-text",
     order: 2,
     seo: {
@@ -195,13 +196,13 @@ export const categoryRegistry = [
     description:
       "Private tools for opening email files that arrive in a format your phone, Mac, or webmail does not understand.",
     selectionGuide:
-      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. It unpacks the original documents and message text on your device.",
+      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. Use the Unknown File Identifier for ATT00001.bin and other attachments whose name does not say what they are.",
     icon: "mail",
     order: 12,
     seo: {
-      title: "Open Email Files Online: winmail.dat and More",
+      title: "Open Email Files: winmail.dat, ATT00001.bin",
       description:
-        "Open winmail.dat attachments and get the original files and message back on any device. Free email file tools that never upload your mail.",
+        "Open winmail.dat attachments or find out what ATT00001.bin and other unknown files really are. Free email file tools that never upload your mail.",
     },
   },
 ] as const satisfies readonly CategoryDefinition[];
@@ -806,6 +807,7 @@ export const toolRegistry = [
   ...phaseFourTools,
   ...imageConversionTools,
   ...videoTools,
+  ...adobePdfTools,
   ...emailTools,
 ] as const satisfies readonly ToolDefinition[];
 

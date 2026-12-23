@@ -13,6 +13,15 @@ export interface ToolWorkspaceProps {
 // tool its own script. The page then loads only the tool it shows. Add an entry
 // in the same change that publishes the tool.
 export const toolWorkspaces = {
+  "please-wait-pdf-opener": dynamic(
+    () => import("./please-wait-pdf-opener/workspace"),
+  ),
+  "pdf-portfolio-extractor": dynamic(
+    () => import("./pdf-portfolio-extractor/workspace"),
+  ),
+  "unknown-file-identifier": dynamic(
+    () => import("./unknown-file-identifier/workspace"),
+  ),
   "winmail-dat-opener": dynamic(() => import("./winmail-dat-opener/workspace")),
   "video-compressor": dynamic(() => import("./video-compressor/workspace")),
   "mkv-to-mp4": dynamic(() => import("./mkv-to-mp4/workspace")),

@@ -37,6 +37,9 @@ import {
   FileStack,
   Contrast,
   TicketPercent,
+  FileClock,
+  FolderOpen,
+  FileQuestionMark,
   type LucideIcon,
 } from "lucide-react";
 
@@ -81,4 +84,7 @@ export const toolIcons = {
   "file-stack": FileStack,
   contrast: Contrast,
   "ticket-percent": TicketPercent,
+  "file-clock": FileClock,
+  "folder-open": FolderOpen,
+  "file-question": FileQuestionMark,
 } satisfies Record<ToolIconId, LucideIcon>;

@@ -2,15 +2,17 @@
 
 import { useRef, useState } from "react";
 
-import { FilePicker, ProcessingStatus } from "@/components/file-tools";
+import {
+  ExtractedFiles,
+  FilePicker,
+  ProcessingStatus,
+} from "@/components/file-tools";
 import { ClearButton } from "@/components/tool-shell/clear-button";
 import { CopyButton } from "@/components/tool-shell/copy-button";
 import { DownloadButton } from "@/components/tool-shell/download-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
 import { ToolNotice } from "@/components/tool-shell/tool-notice";
-import { formatFileSize } from "@/lib/file-tools/format";
 import type { FileToolStatus } from "@/lib/file-tools/types";
-import { createStoredZip } from "@/lib/file-tools/zip";
 
 import {
   maxWinmailBytes,
@@ -18,11 +20,6 @@ import {
   WinmailError,
   type WinmailMessage,
 } from "./logic";
-
-interface OpenedMessage {
-  readonly message: WinmailMessage;
-  readonly zip?: Blob;
-}
 
 function getStatusMessage({ attachments, text }: WinmailMessage) {
   if (attachments.length === 1) return "Found 1 file inside.";
@@ -37,7 +34,7 @@ function getStatusMessage({ attachments, text }: WinmailMessage) {
 // Email content is sensitive, so this tool never records local history.
 export default function WinmailDatOpenerWorkspace() {
   const [file, setFile] = useState<File>();
-  const [opened, setOpened] = useState<OpenedMessage>();
+  const [message, setMessage] = useState<WinmailMessage>();
   const [status, setStatus] = useState<FileToolStatus>("idle");
   const [error, setError] = useState("");
   const latestRequest = useRef(0);
@@ -45,7 +42,7 @@ export default function WinmailDatOpenerWorkspace() {
   function clearAll() {
     latestRequest.current += 1;
     setFile(undefined);
-    setOpened(undefined);
+    setMessage(undefined);
     setError("");
     setStatus("idle");
   }
@@ -55,22 +52,13 @@ export default function WinmailDatOpenerWorkspace() {
     if (!nextFile) return clearAll();
     const request = (latestRequest.current += 1);
     setFile(nextFile);
-    setOpened(undefined);
+    setMessage(undefined);
     setError("");
     setStatus("processing");
     try {
       const data = new Uint8Array(await nextFile.arrayBuffer());
       if (request !== latestRequest.current) return;
-      const message = parseWinmail(data);
-      setOpened({
-        message,
-        zip:
-          message.attachments.length > 1
-            ? new Blob([createStoredZip(message.attachments)], {
-                type: "application/zip",
-              })
-            : undefined,
-      });
+      setMessage(parseWinmail(data));
       setStatus("success");
     } catch (cause) {
       if (request !== latestRequest.current) return;
@@ -82,9 +70,6 @@ export default function WinmailDatOpenerWorkspace() {
       setStatus("error");
     }
   }
-
-  const message = opened?.message;
-  const hasRiskyFile = message?.attachments.some((item) => item.risky);
 
   return (
     <div>
@@ -111,63 +96,12 @@ export default function WinmailDatOpenerWorkspace() {
               missing, ask the sender to send it again.
             </ToolNotice>
           ) : null}
-          {hasRiskyFile ? (
-            <ToolNotice title="Check before you open" tone="warning">
-              At least one file can run programs or scripts. Only open it if you
-              expected it and trust the sender.
-            </ToolNotice>
-          ) : null}
-
-          {message.attachments.length ? (
-            <section aria-labelledby="winmail-files-title">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="content-title" id="winmail-files-title">
-                  Files inside
-                </h2>
-                {opened.zip ? (
-                  <DownloadButton
-                    analyticsKind="document"
-                    data={opened.zip}
-                    filename="winmail-attachments.zip"
-                    label="Download all (ZIP)"
-                    mimeType="application/zip"
-                    tone="primary"
-                  />
-                ) : null}
-              </div>
-              <ul className="mt-3 grid gap-2">
-                {message.attachments.map((item) => (
-                  <li
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-canvas p-3 pl-4"
-                    key={item.name}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-base font-medium wrap-anywhere">
-                        {item.name}
-                      </p>
-                      <p className="mt-0.5 text-sm text-ink-muted">
-                        {formatFileSize(item.data.length)}
-                        {item.risky ? " · Can run programs" : ""}
-                      </p>
-                    </div>
-                    <DownloadButton
-                      analyticsKind="document"
-                      data={new Blob([item.data], { type: item.mimeType })}
-                      filename={item.name}
-                      label={
-                        <>
-                          Download<span className="sr-only"> {item.name}</span>
-                        </>
-                      }
-                      tone={
-                        message.attachments.length === 1 ? "primary" : "default"
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <ExtractedFiles
+            files={message.attachments}
+            id="winmail-files-title"
+            title="Files inside"
+            zipFilename="winmail-attachments.zip"
+          />
 
           {message.text || message.subject || message.sender ? (
             <section aria-labelledby="winmail-message-title">

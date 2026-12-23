@@ -18,6 +18,6 @@ export const homeFaq = [
   {
     question: "Which file types can I work with?",
     answer:
-      "PDF, PNG, JPG and WebP files, MP4, MKV, MOV and other common videos, winmail.dat email attachments, and text formats such as JSON, CSV, YAML, XML, HTML and Markdown.",
+      "PDF, PNG, JPG and WebP files, MP4, MKV, MOV and other common videos, winmail.dat and other unclear email attachments, and text formats such as JSON, CSV, YAML, XML, HTML and Markdown.",
   },
 ] as const;
