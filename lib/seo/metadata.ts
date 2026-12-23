@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import type { CategoryDefinition, ToolDefinition } from "@/lib/catalog/types";
 import type { GuideDefinition } from "@/lib/guides/types";
+import { siteConfig } from "@/lib/site";
 
 interface PageMetadataInput {
   title: string;
@@ -34,6 +35,7 @@ export function createPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: siteConfig.xHandle,
       title,
       description,
       images: [socialImage.url],

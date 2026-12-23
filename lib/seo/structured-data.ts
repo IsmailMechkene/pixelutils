@@ -15,6 +15,7 @@ const organization = () => ({
   name: siteConfig.name,
   url: absoluteUrl("/"),
   logo: absoluteUrl("/apple-icon"),
+  sameAs: siteConfig.socialLinks.map((link) => link.href),
 });
 
 export function createWebsiteData() {

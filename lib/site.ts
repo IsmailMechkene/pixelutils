@@ -3,6 +3,17 @@ export const siteConfig = {
   description:
     "Fast, private browser tools with no account required and no unnecessary uploads.",
   contactEmail: process.env.CONTACT_EMAIL?.trim() || null,
+  /** The X account named on link previews. */
+  xHandle: "@PixelUtils",
+  /** Official profiles: footer, contact page and Organization data. */
+  socialLinks: [
+    { label: "Instagram", href: "https://www.instagram.com/pixelutils/" },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/profile.php?id=61597592297223",
+    },
+    { label: "X", href: "https://x.com/PixelUtils" },
+  ],
 };
 
 interface SiteEnvironment {

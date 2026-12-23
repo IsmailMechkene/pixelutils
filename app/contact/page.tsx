@@ -36,11 +36,26 @@ export default function ContactPage() {
             >
               Email {siteConfig.contactEmail}
             </a>
-          ) : (
-            <p className="card mt-8 p-5 text-base leading-7">
-              Contact is not configured for this deployment yet.
-            </p>
-          )}
+          ) : null}
+          <h2 className="content-title mt-8" id="social-title">
+            PixelUtils on social media
+          </h2>
+          <ul
+            aria-labelledby="social-title"
+            className="mt-4 flex flex-wrap gap-3"
+          >
+            {siteConfig.socialLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  className={buttonClass("panel", "large")}
+                  href={link.href}
+                  rel="me"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <section aria-labelledby="include-title">
           <h2 className="content-title" id="include-title">

@@ -53,6 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: siteConfig.xHandle,
     title: staticPageSeo.home.title,
     description: staticPageSeo.home.description,
     images: ["/opengraph-image"],

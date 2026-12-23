@@ -28,6 +28,7 @@ import {
   createToolBreadcrumbData,
   createFaqData,
   createToolFaqData,
+  createWebsiteData,
 } from "./structured-data";
 import { createSitemapEntries } from "./sitemap";
 import { staticPageSeo } from "./static-pages";
@@ -120,12 +121,26 @@ describe("SEO metadata", () => {
     });
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
+      site: "@PixelUtils",
       title: "Privacy",
       description: "PixelUtils privacy information.",
       images: ["/opengraph-image"],
     });
     expect(metadata.openGraph).toMatchObject({
       images: [expect.objectContaining({ url: "/opengraph-image" })],
+    });
+  });
+
+  it("names the official social profiles in the Organization data", () => {
+    const organization = createWebsiteData()["@graph"][0];
+
+    expect(organization).toMatchObject({
+      "@type": "Organization",
+      sameAs: [
+        "https://www.instagram.com/pixelutils/",
+        "https://www.facebook.com/profile.php?id=61597592297223",
+        "https://x.com/PixelUtils",
+      ],
     });
   });
 

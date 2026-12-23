@@ -5,6 +5,7 @@ import {
   popularTools,
   publishedCategories,
 } from "@/lib/catalog/registry";
+import { siteConfig } from "@/lib/site";
 
 import { Logo } from "./logo";
 
@@ -84,9 +85,24 @@ export function Footer() {
             title="PixelUtils"
           />
         </div>
-        <p className="mt-10 border-t border-feature-line pt-6 text-sm text-feature-muted">
-          {"\u00a9"} {new Date().getFullYear()} PixelUtils
-        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-feature-line pt-4">
+          <p className="text-sm text-feature-muted">
+            {"\u00a9"} {new Date().getFullYear()} PixelUtils
+          </p>
+          <ul aria-label="PixelUtils on social media" className="flex gap-x-6">
+            {siteConfig.socialLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-base font-medium hover:underline hover:underline-offset-4"
+                  href={link.href}
+                  rel="me"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );
