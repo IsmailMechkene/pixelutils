@@ -23,6 +23,7 @@ export const toolIconIds = [
   "wand-sparkles",
   "image",
   "video",
+  "mail-open",
 ] as const;
 
 export type ToolIconId = (typeof toolIconIds)[number];
@@ -39,6 +40,7 @@ export const categoryIconIds = [
   "palette",
   "file-text",
   "video",
+  "mail",
 ] as const;
 
 export type CategoryIconId = (typeof categoryIconIds)[number];

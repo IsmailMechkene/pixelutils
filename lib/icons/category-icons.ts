@@ -5,6 +5,7 @@ import {
   Code2,
   Globe2,
   Image,
+  Mail,
   Video,
   FileText,
   Palette,
@@ -27,4 +28,5 @@ export const categoryIcons = {
   palette: Palette,
   "file-text": FileText,
   video: Video,
+  mail: Mail,
 } satisfies Record<CategoryIconId, LucideIcon>;

@@ -3,6 +3,7 @@ import { phaseThreeTools } from "./phase-three-tools";
 import { phaseFourTools } from "./phase-four-tools";
 import { imageConversionTools } from "./image-conversion-tools";
 import { videoTools } from "./video-tools";
+import { emailTools } from "./email-tools";
 import type { CategoryDefinition, ToolDefinition } from "./types";
 import { assertValidRegistry } from "./validation";
 
@@ -127,6 +128,17 @@ export const categoryRegistry = [
       "Start with MKV to MP4 when you need a more widely supported container. The tool first preserves compatible audio and video streams, then only offers re-encoding when it is needed.",
     icon: "video",
     order: 5,
+  },
+  {
+    slug: "email",
+    name: "Email Files",
+    shortDescription: "Open email attachments your mail app cannot read.",
+    description:
+      "Private tools for opening email files that arrive in a format your phone, Mac, or webmail does not understand.",
+    selectionGuide:
+      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. It unpacks the original documents and message text on your device.",
+    icon: "mail",
+    order: 12,
   },
 ] as const satisfies readonly CategoryDefinition[];
 
@@ -725,6 +737,7 @@ export const toolRegistry = [
   ...phaseFourTools,
   ...imageConversionTools,
   ...videoTools,
+  ...emailTools,
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolSlug = (typeof toolRegistry)[number]["slug"];

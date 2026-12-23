@@ -1,6 +1,8 @@
 "use client";
 
 import { useToolAnalytics } from "@/components/analytics/tool-analytics-boundary";
+import type { ReactNode } from "react";
+
 import type { AnalyticsDownloadKind } from "@/lib/analytics/schema";
 
 import { ActionButton } from "./action-button";
@@ -10,7 +12,7 @@ interface DownloadButtonProps {
   filename: string;
   mimeType?: string;
   disabled?: boolean;
-  label?: string;
+  label?: ReactNode;
   analyticsKind?: AnalyticsDownloadKind;
   onDownloaded?: () => void;
   tone?: "default" | "primary" | "quiet";

@@ -12,6 +12,7 @@ export const categorySlugs = [
   "color-design",
   "pdf",
   "video",
+  "email",
 ] as const;
 
 export type CategorySlug = (typeof categorySlugs)[number];

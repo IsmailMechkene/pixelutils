@@ -70,6 +70,26 @@ try {
     }),
   );
 
+  // A Suspense boundary or loading.tsx above the page can leave only a skeleton
+  // in <main>, with the content moved into place later by JavaScript.
+  const routesWithoutContent = (
+    await Promise.all(
+      indexableContentRoutes.map(async (route) => {
+        const html = await readFile(
+          join(nextRoot, "server", "app", `${route.slice(1)}.html`),
+          "utf8",
+        );
+        const main = /<main\b[\s\S]*?<\/main>/.exec(html)?.[0] ?? "";
+        return main.includes("<h1") ? undefined : route;
+      }),
+    )
+  ).filter(Boolean);
+  if (routesWithoutContent.length > 0) {
+    throw new Error(
+      `Prerendered HTML has no primary heading inside <main>:\n${routesWithoutContent.join("\n")}`,
+    );
+  }
+
   const assetFiles = await collectFiles(assetsPath);
   if (assetFiles.length === 0) {
     throw new Error("Cloudflare static asset output is empty.");

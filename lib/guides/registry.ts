@@ -662,6 +662,64 @@ export const guideRegistry: readonly GuideDefinition[] = [
       },
     ],
   },
+  {
+    slug: "what-is-winmail-dat-and-how-to-open-it",
+    title: "What is winmail.dat and how do you open it?",
+    description:
+      "Find out why an email arrived with a winmail.dat attachment, how to get the real files out on any device, and how the sender can stop it happening.",
+    summary:
+      "winmail.dat is a wrapper that Outlook or Exchange can put around a message and its attachments. Your files are usually still inside, and you can unpack them without Outlook.",
+    category: "Email guide",
+    readingTime: "4 min read",
+    byline: "PixelUtils editorial team",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    primaryToolSlug: "winmail-dat-opener",
+    relatedToolSlugs: ["merge-pdf", "image-converter"],
+    relatedGuideSlugs: ["how-to-merge-pdf-files-in-order"],
+    sections: [
+      {
+        id: "why-you-received-it",
+        heading: "Why you received winmail.dat instead of your attachment",
+        paragraphs: [
+          "Outlook can send messages in a Microsoft-specific Rich Text format. When it does, the formatting and the attachments may be packed into one file using a format called TNEF (Transport Neutral Encapsulation Format). That file is normally named winmail.dat.",
+          "Mail apps that understand TNEF unpack it without showing you anything unusual. Apps that do not understand it show the wrapper itself. That is why the same email can look normal to one recipient and broken to another.",
+          "Receiving one does not mean your device is faulty, and it is not a sign of a virus by itself. The files inside deserve the same caution as any other email attachment.",
+        ],
+      },
+      {
+        id: "open-it",
+        heading: "Open winmail.dat on a phone, Mac, or PC",
+        paragraphs: [
+          "The Winmail.dat Opener reads the wrapper in your browser and lists what is inside. The file is not uploaded, which matters when the message contains contracts, invoices, or personal details.",
+        ],
+        steps: [
+          "Save the winmail.dat attachment from your email to your device.",
+          "Open the Winmail.dat Opener and choose the saved file.",
+          "Check the list of attachments, then download the ones you need or save them all as a ZIP.",
+          "Open the extracted files with your usual apps.",
+        ],
+      },
+      {
+        id: "nothing-inside",
+        heading: "What it means when there are no attachments inside",
+        paragraphs: [
+          "Outlook can create winmail.dat for a message that never had an attachment. In that case the file holds only formatting and message text, and there is no missing document to recover.",
+          "If the sender says they did attach something, the file may have been cut short or changed on the way. Ask them to send it again using one of the settings below.",
+          "Not every .dat file is a winmail.dat file. Many programs use that extension for their own data, and renaming one of those files will not turn it into a document.",
+        ],
+      },
+      {
+        id: "stop-it-happening",
+        heading: "How the sender can stop sending winmail.dat",
+        paragraphs: [
+          "The lasting fix is on the sender's side. In classic Outlook for Windows, they can open File, Options, Mail, find the Message format section, and set Rich Text messages sent to Internet recipients to convert to HTML format. Menu names can vary between versions.",
+          "For a single message, they can choose HTML or Plain Text on the Format Text tab before sending. Sending the files again in a ZIP does not help if the message is still in Rich Text format, because the ZIP is wrapped too.",
+          "If it happens to everyone who writes from one company, the cause may be a mail server setting. An Exchange administrator can turn off TNEF for messages sent to outside domains.",
+        ],
+      },
+    ],
+  },
 ];
 
 assertValidGuideRegistry(guideRegistry);

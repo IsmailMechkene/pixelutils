@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { AdSlot } from "@/components/ads/ad-slot";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -14,7 +13,6 @@ import { ToolInstructions } from "@/components/tool-shell/tool-instructions";
 import { ToolPageLayout } from "@/components/tool-shell/tool-page-layout";
 import { ToolWorkspace } from "@/components/tool-shell/tool-workspace";
 import { ToolWorkspaceRenderer } from "@/components/tool-shell/tool-workspace-renderer";
-import { LoadingState } from "@/components/ui/states";
 import {
   findCategory,
   findTool,
@@ -66,9 +64,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {faqData ? <JsonLd data={faqData} /> : null}
       <ToolPageLayout category={category} tool={tool}>
         <ToolWorkspace>
-          <Suspense fallback={<LoadingState label="Loading tool workspace" />}>
-            <ToolWorkspaceRenderer category={tool.category} slug={tool.slug} />
-          </Suspense>
+          <ToolWorkspaceRenderer category={tool.category} slug={tool.slug} />
         </ToolWorkspace>
 
         <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-14 [&>*]:min-w-0">

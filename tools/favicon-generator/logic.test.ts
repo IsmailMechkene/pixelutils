@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   createIco,
   createInstallSnippet,
-  createStoredZip,
   createWebManifest,
   getFaviconPngName,
 } from "./logic";
@@ -25,17 +24,6 @@ describe("favicon generator helpers", () => {
     expect(view.getUint16(2, true)).toBe(1);
     expect(view.getUint16(4, true)).toBe(2);
     expect(ico.slice(38)).toEqual(new Uint8Array([1, 2, 3, 4, 5]));
-  });
-
-  it("writes a standards-compatible stored ZIP structure", () => {
-    const zip = createStoredZip([
-      { name: "hello.txt", data: new TextEncoder().encode("hello") },
-    ]);
-    const view = new DataView(zip.buffer);
-
-    expect(view.getUint32(0, true)).toBe(0x04034b50);
-    expect(view.getUint32(zip.length - 22, true)).toBe(0x06054b50);
-    expect(new TextDecoder().decode(zip)).toContain("hello.txt");
   });
 
   it("creates usable manifest and head markup", () => {

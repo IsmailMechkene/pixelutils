@@ -17,6 +17,7 @@ import {
   LetterText,
   Link,
   ListX,
+  MailOpen,
   Palette,
   Percent,
   QrCode,
@@ -53,4 +54,5 @@ export const toolIcons = {
   "wand-sparkles": WandSparkles,
   image: Image,
   video: Video,
+  "mail-open": MailOpen,
 } satisfies Record<ToolIconId, LucideIcon>;

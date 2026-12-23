@@ -16,6 +16,7 @@ import { ToolNotice } from "@/components/tool-shell/tool-notice";
 import { formatFileSize } from "@/lib/file-tools/format";
 import { createObjectUrlHandle } from "@/lib/file-tools/object-url";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
+import { createStoredZip, type BinaryFile } from "@/lib/file-tools/zip";
 import { recordToolHistory } from "@/lib/storage/tool-activity";
 
 import {
@@ -25,9 +26,7 @@ import {
 } from "../image-compressor/logic";
 import {
   createInstallSnippet,
-  createStoredZip,
   createWebManifest,
-  type BinaryFile,
 } from "./logic";
 
 type FaviconAsset = {
