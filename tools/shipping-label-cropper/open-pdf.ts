@@ -48,7 +48,7 @@ async function rewritePdf(
   }
   try {
     const allowed = await source.getPermissions();
-    if (allowed && !permissions.some((value) => allowed.includes(value))) {
+    if (allowed && !permissions.some((value) => allowed.has(value))) {
       throw new PdfOpenError("restricted");
     }
     const { PDFDocument } = await loadPdfLib();

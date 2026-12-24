@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { access, readFile, readdir, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 
@@ -6,6 +7,26 @@ const nextRoot = join(process.cwd(), ".next");
 const workerPath = join(outputRoot, "worker.js");
 const assetsPath = join(outputRoot, "assets");
 const maximumWorkerAssetBytes = 25 * 1024 * 1024;
+
+/**
+ * The place where the OpenNext Worker looks for a prerendered page. It has to
+ * match `getRouteCacheKey` in `@opennextjs/aws/utils/routeCacheKey.js`.
+ */
+function getCachePath(buildId, route, sourceRoute) {
+  const owner = createHash("sha256")
+    .update(`${sourceRoute}/page`)
+    .digest("hex");
+  return join(
+    outputRoot,
+    "cache",
+    buildId,
+    "route-cache",
+    "APP_PAGE",
+    owner,
+    "$",
+    `${route.slice(1)}.cache`,
+  );
+}
 
 async function collectFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -30,7 +51,9 @@ try {
   const [nextBuildId, openNextBuildId, prerenderManifest] = await Promise.all([
     readFile(join(nextRoot, "BUILD_ID"), "utf8"),
     readFile(join(assetsPath, "BUILD_ID"), "utf8"),
-    readFile(join(nextRoot, "prerender-manifest.json"), "utf8").then(JSON.parse),
+    readFile(join(nextRoot, "prerender-manifest.json"), "utf8").then(
+      JSON.parse,
+    ),
   ]);
   const buildId = nextBuildId.trim();
   if (!buildId || buildId !== openNextBuildId.trim()) {
@@ -54,11 +77,10 @@ try {
 
   await Promise.all(
     indexableContentRoutes.map(async (route) => {
-      const cachePath = join(
-        outputRoot,
-        "cache",
+      const cachePath = getCachePath(
         buildId,
-        `${route.slice(1)}.cache`,
+        route,
+        prerenderManifest.routes[route].srcRoute ?? route,
       );
       try {
         await access(cachePath);

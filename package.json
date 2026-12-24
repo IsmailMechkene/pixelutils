@@ -36,22 +36,22 @@
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/ffmpeg": "0.12.15",
     "@kreijstal/jxrlib-wasm": "1.1.0-build.1",
-    "@opennextjs/cloudflare": "^1.20.2",
-    "@xmldom/xmldom": "^0.9.10",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@xmldom/xmldom": "^0.9.12",
     "he": "^1.2.0",
     "lucide-react": "^1.30.0",
     "marked": "^18.0.9",
     "mdb-reader": "4.0.0",
-    "next": "16.3.0",
+    "next": "16.5.3",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "6.1.200",
+    "pdfjs-dist": "6.5.438",
     "postal-mime": "^4.3.0",
     "prettier": "^3.9.6",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-image-crop": "^11.1.2",
-    "sanitize-html": "^2.17.6",
+    "sanitize-html": "^2.19.0",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
@@ -61,15 +61,18 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "@types/sanitize-html": "^2.16.1",
-    "@vitest/coverage-v8": "4.1.10",
+    "@types/sanitize-html": "^2.16.2",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.0",
+    "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "postcss": "8.5.26",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "vitest": "4.1.10",
-    "wrangler": "^4.120.0"
+    "vitest": "4.1.12",
+    "wrangler": "^4.172.1"
+  },
+  "overrides": {
+    "terser": "^5.51.3"
   }
 }
