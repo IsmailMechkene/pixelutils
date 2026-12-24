@@ -26,6 +26,25 @@ const zip = (files: Record<string, string>) =>
 const extensionOf = (data: Uint8Array<ArrayBuffer>) =>
   identifyFile(data).kind?.extensions[0];
 
+/** Moves the place of the directory into the records for large archives. */
+function asZip64(archive: Uint8Array) {
+  const end = archive.length - 22;
+  const data = new Uint8Array(archive.length + 76);
+  const view = new DataView(data.buffer);
+  data.set(archive.subarray(0, end));
+  view.setUint32(end, 0x06064b50, true);
+  view.setUint32(
+    end + 48,
+    new DataView(archive.buffer).getUint32(end + 16, true),
+    true,
+  );
+  view.setUint32(end + 56, 0x07064b50, true);
+  view.setUint32(end + 64, end, true);
+  view.setUint32(end + 76, 0x06054b50, true);
+  data.fill(0xff, end + 80, end + 96);
+  return data;
+}
+
 /** One directory sector after the header, with a table that ends the chain. */
 function compoundFile(names: readonly string[], rootClass: number[] = []) {
   const data = new Uint8Array(512 * 4);
@@ -62,6 +81,13 @@ describe("binary files", () => {
     ["\0\0\0\x10ftypqt  \0\0\0\0\0\0\0\x18moov....hdlr....soun", "qta"],
     ["\0\0\0\x10ftypqt  \0\0\0\0\0\0\0\x20moov....hdlr....soun....vide", "mov"],
     ["DHAV\xfd\0\0\0", "dav"],
+    ["\0\x01\0\0Standard ACE DB\0", "accdb"],
+    ["$FL2@(#) IBM SPSS STATISTICS\x02\0\0\0", "sav"],
+    ["\xffWPC\x10\0\0\0\x01\x0a\x02\x01", "wpd"],
+    ["II\xbc\x01\x20\0\0\0", "jxr"],
+    ["#PES0060\x10\0\0\0", "pes"],
+    ["LA:rose            \rST:   6335\r\x1a\0\0", "dst"],
+    ["%FDF-1.2\n%\xe2\xe3\xcf\xd3\n1 0 obj", "fdf"],
     ["RIFF\x24\0\0\0WAVEfmt ", "wav"],
     ["RIFF\x24\0\0\0WEBPVP8 ", "webp"],
     ["\x1aE\xdf\xa3\x01\0\0\0B\x82\x88matroska", "mkv"],
@@ -73,6 +99,26 @@ describe("binary files", () => {
     ["0\x82\x10\0\x06\x09*\x86H\x86\xf7\x0d\x01\x07\x02", "p7m"],
   ])("names %j", (content, extension) => {
     expect(extensionOf(latin1(content))).toBe(extension);
+  });
+
+  it("sends people to the tool that opens the file", () => {
+    const toolFor = (data: Uint8Array<ArrayBuffer>) =>
+      identifyFile(data).kind?.toolSlug;
+    const message = "Local/com.microsoft.__Messages/Inbox/message_00001.xml";
+    const mailbox = zip({ [message]: "<emails/>" });
+    expect(toolFor(mailbox)).toBe("olm-opener");
+    expect(toolFor(asZip64(mailbox))).toBe("olm-opener");
+    expect(toolFor(zip({ "FixedDocSeq.fdseq": "<a/>" }))).toBe("xps-to-pdf");
+    const record = '<ClinicalDocument xmlns="urn:hl7-org:v3">';
+    expect(toolFor(utf8(`<?xml version="1.0"?>\n${record}`))).toBe(
+      "medical-record-viewer",
+    );
+    expect(toolFor(utf8(record))).toBe("medical-record-viewer");
+    expect(toolFor(utf8('<?xml version="1.0"?><order/>'))).toBe(
+      "xml-formatter-validator",
+    );
+    // A WordPerfect picture has the same start as a document.
+    expect(toolFor(latin1("\xffWPC\x10\0\0\0\x01\x16\x01\0"))).toBe(undefined);
   });
 
   it("names the outer format of a file that holds a PDF", () => {

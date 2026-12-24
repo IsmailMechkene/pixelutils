@@ -4,6 +4,8 @@ export interface Signature extends FileKind {
   /** Bytes to find, one per character. */
   readonly magic: string;
   readonly offset?: number;
+  /** Bytes that the file must also begin with. */
+  readonly start?: string;
 }
 
 const photo = "Any photo app or browser opens it.";
@@ -91,7 +93,8 @@ export const signatures: readonly Signature[] = [
     extensions: ["emf"],
     mimeType: "image/emf",
     advice:
-      "Office uses these for pictures in emails and documents. Insert it into Word or LibreOffice to see it.",
+      "Office uses these for pictures in emails and documents. Most phones and browsers do not show them.",
+    toolSlug: "emf-to-png",
   },
   {
     magic: "\xd7\xcd\xc6\x9a",
@@ -99,7 +102,8 @@ export const signatures: readonly Signature[] = [
     extensions: ["wmf"],
     mimeType: "image/wmf",
     advice:
-      "Office uses these for pictures in emails and documents. Insert it into Word or LibreOffice to see it.",
+      "Office uses these for pictures in emails and documents. Most phones and browsers do not show them.",
+    toolSlug: "emf-to-png",
   },
   ...["\xff\x0a", "\0\0\0\x0cJXL \r\n\x87\n"].map((magic) => ({
     magic,
@@ -323,8 +327,50 @@ export const signatures: readonly Signature[] = [
     extensions: index ? ["accdb"] : ["mdb"],
     mimeType: "application/msaccess",
     advice:
-      "Open it in Microsoft Access. It can contain macros, so check that you trust the sender.",
+      "You can read its tables without Access. In Access it can run macros, so check first that you trust the sender.",
+    toolSlug: "access-database-opener" as const,
     risk: "code" as const,
+  })),
+  ...["$FL2@(#)", "$FL3@(#)"].map((magic, index) => ({
+    magic,
+    label: "an SPSS data file",
+    extensions: index ? ["zsav"] : ["sav"],
+    mimeType: "application/x-spss-sav",
+    advice: "It holds survey or research data for the statistics program SPSS.",
+    toolSlug: "spss-sav-to-csv" as const,
+  })),
+  {
+    // The two bytes after the text position say "document".
+    magic: "\x01\x0a",
+    offset: 8,
+    start: "\xffWPC",
+    label: "a WordPerfect document",
+    extensions: ["wpd"],
+    mimeType: "application/vnd.wordperfect",
+    advice: "It comes from WordPerfect, a word processor that few people have.",
+    toolSlug: "wordperfect-opener",
+  },
+  {
+    magic: "II\xbc\x01",
+    label: "a JPEG XR picture",
+    extensions: ["jxr", "wdp", "hdp"],
+    mimeType: "image/vnd.ms-photo",
+    advice:
+      "Windows uses this for HDR screenshots. Few other programs open it.",
+    toolSlug: "jxr-to-jpg",
+  },
+  ...[
+    { magic: "#PES", extension: "pes" },
+    { magic: "#PEC", extension: "pec" },
+    { magic: "LA:", extension: "dst" },
+    { magic: "%vsm%", extension: "vp3" },
+  ].map(({ magic, extension }) => ({
+    magic,
+    label: "an embroidery design",
+    extensions: [extension],
+    mimeType: "application/octet-stream",
+    advice: "It holds the stitches for an embroidery machine.",
+    toolSlug: "embroidery-file-converter" as const,
   })),
   {
     magic: "\x1aE\xdf\xa3",

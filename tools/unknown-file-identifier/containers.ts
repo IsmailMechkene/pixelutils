@@ -62,6 +62,17 @@ export function listZip(data: Uint8Array): ZipListing {
   for (let end = data.length - 22; end >= firstEnd; end -= 1) {
     if (view.getUint32(end, true) !== 0x06054b50) continue;
     let offset = view.getUint32(end + 16, true);
+    // Large archives, and all from Outlook for Mac, keep the place elsewhere.
+    // The low half of each number is enough, because the data is in memory.
+    if (offset === 0xffffffff && end >= 20) {
+      const record = view.getUint32(end - 12, true);
+      if (
+        view.getUint32(end - 20, true) === 0x07064b50 &&
+        record + 56 <= data.length
+      ) {
+        offset = view.getUint32(record + 48, true);
+      }
+    }
     while (names.length <= maxZipEntries && offset + 46 <= data.length) {
       if (view.getUint32(offset, true) !== 0x02014b50) break;
       const nameLength = view.getUint16(offset + 28, true);
@@ -194,6 +205,26 @@ export function identifyZip(data: Uint8Array): FileKind {
       advice:
         "It can run a program on your device. If you were not expecting software from this sender, delete it.",
       risk: "program",
+    };
+  }
+  if (names.some((name) => /\.fdseq$/i.test(name))) {
+    return {
+      label: "an XPS document",
+      extensions: ["oxps", "xps"],
+      mimeType: "application/oxps",
+      advice:
+        "Windows made it with “Print to XPS”. Few other programs open it.",
+      toolSlug: "xps-to-pdf",
+    };
+  }
+  if (names.some((name) => name.includes("com.microsoft.__Messages/"))) {
+    return {
+      label: "a mailbox from Outlook for Mac",
+      extensions: ["olm"],
+      mimeType: "application/zip",
+      advice:
+        "It is an export of someone's emails and contacts. Only Outlook for Mac imports it.",
+      toolSlug: "olm-opener",
     };
   }
   if (has("pass.json")) {

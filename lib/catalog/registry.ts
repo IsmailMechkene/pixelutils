@@ -6,6 +6,14 @@ import { videoTools } from "./video-tools";
 import { adobePdfTools } from "./adobe-pdf-tools";
 import { cameraAudioTools } from "./camera-audio-tools";
 import { emailTools } from "./email-tools";
+import { windowsFormatTools } from "./windows-format-tools";
+import { mailRescueTools } from "./mail-rescue-tools";
+import { embroideryTools } from "./embroidery-tools";
+import { mediaRescueTools } from "./media-rescue-tools";
+import { hdrTools } from "./hdr-tools";
+import { printPdfTools } from "./print-pdf-tools";
+import { personalRecordTools } from "./personal-record-tools";
+import { dataFileTools } from "./data-file-tools";
 import type { CategoryDefinition, ToolDefinition } from "./types";
 import { assertValidRegistry } from "./validation";
 
@@ -81,7 +89,7 @@ export const categoryRegistry = [
     description:
       "Practical image tools that keep source files and generated exports on your device.",
     selectionGuide:
-      "Start with the result you need: create a QR code, convert or resize an image, crop it for a layout, compress its file size, or create a new export without copying its original metadata containers.",
+      "Start with the result you need: create a QR code, convert or resize an image, crop it for a layout, compress its file size, or create a new export without copying its original metadata containers. There are also tools for pictures that will not open elsewhere: HDR screenshots (.jxr), old Windows drawings (.emf and .wmf), embroidery designs, and motion photos with a video hidden inside.",
     icon: "image",
     order: 1,
     seo: {
@@ -164,7 +172,7 @@ export const categoryRegistry = [
     description:
       "Merge, split, rotate and convert PDFs without uploading them to a server.",
     selectionGuide:
-      "Use Merge PDF to combine documents in a set order and Split PDF to pull pages out. Reorder and Rotate fixes scans that came out sideways or in the wrong order. Images to PDF turns photos into one document, and PDF to Images does the reverse. If a PDF only says “Please wait”, or shows a cover page that asks for Acrobat, use the “Please Wait” PDF Opener or the PDF Portfolio Extractor.",
+      "Use Merge PDF to combine documents in a set order and Split PDF to pull pages out. Reorder and Rotate fixes scans that came out sideways or in the wrong order. Images to PDF turns photos into one document, and PDF to Images does the reverse. If a PDF only says “Please wait”, or shows a cover page that asks for Acrobat, use the “Please Wait” PDF Opener or the PDF Portfolio Extractor. For printing, the Shipping Label Cropper makes 4x6 labels and the PDF Tile Printer splits large pages over several sheets. XPS to PDF and FDF to PDF turn less common files into ordinary PDFs.",
     icon: "file-text",
     order: 2,
     seo: {
@@ -181,7 +189,7 @@ export const categoryRegistry = [
     description:
       "Private browser-based tools that make videos, security camera footage and voice memos play on any device, with clear size limits.",
     selectionGuide:
-      "Use MKV to MP4 when a phone, TV or editor refuses your file. It keeps the original video and audio when they are compatible and only offers re-encoding when it is needed. Use the Video Compressor when the file plays fine but is too large to send. DAV to MP4 is for exports from security cameras and recorders, and QTA to MP3 is for iPhone voice memos that will not open elsewhere.",
+      "Use MKV to MP4 when a phone, TV or editor refuses your file. It keeps the original video and audio when they are compatible and only offers re-encoding when it is needed. Use the Video Compressor when the file plays fine but is too large to send. DAV to MP4 is for exports from security cameras and recorders, QTA to MP3 is for iPhone voice memos that will not open elsewhere, and LRV to MP4 is for the small preview files of action cameras. If a recording was cut short and no player opens it, try MP4 Repair.",
     icon: "video",
     order: 5,
     seo: {
@@ -198,13 +206,30 @@ export const categoryRegistry = [
     description:
       "Private tools for opening email files that arrive in a format your phone, Mac, or webmail does not understand.",
     selectionGuide:
-      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. Use the P7M File Opener for signed documents and emails that end in .p7m. Use the Unknown File Identifier for ATT00001.bin and other attachments whose name does not say what they are.",
+      "Use the winmail.dat opener when an email from Outlook arrives with a winmail.dat attachment instead of the files you expected. Use the P7M File Opener for signed documents and emails that end in .p7m. Use the OLM File Opener for a mailbox exported from Outlook for Mac. Use the Unknown File Identifier for ATT00001.bin and other attachments whose name does not say what they are.",
     icon: "mail",
     order: 12,
     seo: {
       title: "Open Email Files: winmail.dat, P7M, ATT00001.bin",
       description:
         "Open winmail.dat and signed .p7m attachments, or find out what ATT00001.bin really is. Free email file tools that never upload your mail.",
+    },
+  },
+  {
+    slug: "documents",
+    name: "Documents & Data",
+    collectionName: "Document and data tools",
+    shortDescription: "Open files when you do not have the program for them.",
+    description:
+      "Private tools that open documents, databases and personal exports without the program that made them.",
+    selectionGuide:
+      "Choose the tool by the ending of your file. Access databases end in .mdb or .accdb, SPSS data in .sav and WordPerfect documents in .wpd. If Word or Excel says that a file is damaged, use the text recovery tool. The Medical Record XML Viewer makes a downloaded health record readable, and the Google Timeline Viewer shows your exported location history without sending it anywhere.",
+    icon: "folder-open",
+    order: 13,
+    seo: {
+      title: "Open Access, SPSS and WordPerfect Files Online Free",
+      description:
+        "Open .accdb, .mdb, .sav and .wpd files, damaged Word documents, health records and Google Timeline exports without the original program. No upload.",
     },
   },
 ] as const satisfies readonly CategoryDefinition[];
@@ -812,6 +837,14 @@ export const toolRegistry = [
   ...cameraAudioTools,
   ...adobePdfTools,
   ...emailTools,
+  ...windowsFormatTools,
+  ...mailRescueTools,
+  ...embroideryTools,
+  ...mediaRescueTools,
+  ...hdrTools,
+  ...printPdfTools,
+  ...personalRecordTools,
+  ...dataFileTools,
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolSlug = (typeof toolRegistry)[number]["slug"];

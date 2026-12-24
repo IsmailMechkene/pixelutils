@@ -1,5 +1,13 @@
 import { findTool } from "@/lib/catalog/registry";
 
+import { dataFileGuides } from "./data-file-guides";
+import { personalRecordGuides } from "./personal-record-guides";
+import { printPdfGuides } from "./print-pdf-guides";
+import { hdrGuides } from "./hdr-guides";
+import { mediaRescueGuides } from "./media-rescue-guides";
+import { embroideryGuides } from "./embroidery-guides";
+import { mailRescueGuides } from "./mail-rescue-guides";
+import { windowsFormatGuides } from "./windows-format-guides";
 import type { GuideDefinition } from "./types";
 import { assertValidGuideRegistry } from "./validation";
 
@@ -178,7 +186,7 @@ export const guideRegistry: readonly GuideDefinition[] = [
         id: "keep-quoted-cells-intact",
         heading: "Keep commas and quotes inside quoted cells intact",
         paragraphs: [
-          "A comma normally separates CSV cells, but a comma inside a quoted cell belongs to the value. For example, `\"Paris, France\"` is one location value, not two columns. A double quote inside a quoted cell is written as two double quotes, such as `\"She said \"\"hello\"\"\"`.",
+          'A comma normally separates CSV cells, but a comma inside a quoted cell belongs to the value. For example, `"Paris, France"` is one location value, not two columns. A double quote inside a quoted cell is written as two double quotes, such as `"She said ""hello"""`.',
           "Check the row shape if conversion reports a different number of values from the header. That usually means a missing comma, a stray quote, or a quoted value that has not been closed—not a JSON problem.",
         ],
       },
@@ -248,7 +256,8 @@ export const guideRegistry: readonly GuideDefinition[] = [
       },
       {
         id: "choose-a-format-and-quality",
-        heading: "Choose a suitable format, then use the lowest acceptable quality",
+        heading:
+          "Choose a suitable format, then use the lowest acceptable quality",
         paragraphs: [
           "JPG and WebP are lossy formats that trade some detail for a smaller file. PNG is often better when transparency or crisp screenshot text matters, but it can be larger. The best choice depends on the image and what the recipient can open.",
           "Compare the compressed export at the size people will actually see. Check sharp edges, readable text, faces, and smooth colour areas. If you notice artifacts, use a higher-quality setting or reduce the dimensions less aggressively.",
@@ -336,7 +345,11 @@ export const guideRegistry: readonly GuideDefinition[] = [
     publishedAt: "2026-08-23",
     updatedAt: "2026-08-23",
     primaryToolSlug: "remove-image-metadata",
-    relatedToolSlugs: ["image-metadata-viewer", "image-compressor", "image-resizer"],
+    relatedToolSlugs: [
+      "image-metadata-viewer",
+      "image-compressor",
+      "image-resizer",
+    ],
     relatedGuideSlugs: [
       "reduce-image-file-size-without-losing-quality",
       "png-vs-jpg-vs-webp",
@@ -676,7 +689,10 @@ export const guideRegistry: readonly GuideDefinition[] = [
     updatedAt: "2026-12-23",
     primaryToolSlug: "winmail-dat-opener",
     relatedToolSlugs: ["merge-pdf", "image-converter"],
-    relatedGuideSlugs: ["what-is-att00001-bin", "how-to-merge-pdf-files-in-order"],
+    relatedGuideSlugs: [
+      "what-is-att00001-bin",
+      "how-to-merge-pdf-files-in-order",
+    ],
     sections: [
       {
         id: "why-you-received-it",
@@ -1078,6 +1094,14 @@ export const guideRegistry: readonly GuideDefinition[] = [
       },
     ],
   },
+  ...dataFileGuides,
+  ...personalRecordGuides,
+  ...printPdfGuides,
+  ...hdrGuides,
+  ...mediaRescueGuides,
+  ...embroideryGuides,
+  ...mailRescueGuides,
+  ...windowsFormatGuides,
 ];
 
 assertValidGuideRegistry(guideRegistry);
@@ -1096,14 +1120,16 @@ export function getRelatedGuides(guide: GuideDefinition) {
   return guide.relatedGuideSlugs
     .map(findGuide)
     .filter(
-      (relatedGuide): relatedGuide is GuideDefinition => relatedGuide !== undefined,
+      (relatedGuide): relatedGuide is GuideDefinition =>
+        relatedGuide !== undefined,
     );
 }
 
 export function getGuidesForTool(toolSlug: string) {
   return publishedGuides.filter(
     (guide) =>
-      guide.primaryToolSlug === toolSlug || guide.relatedToolSlugs.includes(toolSlug),
+      guide.primaryToolSlug === toolSlug ||
+      guide.relatedToolSlugs.includes(toolSlug),
   );
 }
 

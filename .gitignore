@@ -12,6 +12,7 @@ node_modules-partial-install*/
 .open-next/
 out/
 public/wasm/media/ffmpeg/
+public/wasm/media/jxr/
 
 # Tests and generated output
 coverage/

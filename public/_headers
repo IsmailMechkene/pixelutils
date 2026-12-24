@@ -6,3 +6,7 @@
   Cache-Control: public,max-age=31536000,immutable
 /wasm/media/ffmpeg/0.12.10/ffmpeg-core.js
   Cache-Control: public,max-age=31536000,immutable
+/wasm/media/jxr/1.1.0-build.1/jxrlib.wasm
+  Cache-Control: public,max-age=31536000,immutable
+/wasm/media/jxr/1.1.0-build.1/jxrlib.js
+  Cache-Control: public,max-age=31536000,immutable

@@ -13,6 +13,37 @@ export interface ToolWorkspaceProps {
 // tool its own script. The page then loads only the tool it shows. Add an entry
 // in the same change that publishes the tool.
 export const toolWorkspaces = {
+  "access-database-opener": dynamic(
+    () => import("./access-database-opener/workspace"),
+  ),
+  "spss-sav-to-csv": dynamic(() => import("./spss-sav-to-csv/workspace")),
+  "wordperfect-opener": dynamic(() => import("./wordperfect-opener/workspace")),
+  "medical-record-viewer": dynamic(
+    () => import("./medical-record-viewer/workspace"),
+  ),
+  "google-timeline-viewer": dynamic(
+    () => import("./google-timeline-viewer/workspace"),
+  ),
+  "shipping-label-cropper": dynamic(
+    () => import("./shipping-label-cropper/workspace"),
+  ),
+  "pdf-tile-printer": dynamic(() => import("./pdf-tile-printer/workspace")),
+  "fdf-to-pdf": dynamic(() => import("./fdf-to-pdf/workspace")),
+  "jxr-to-jpg": dynamic(() => import("./jxr-to-jpg/workspace")),
+  "motion-photo-extractor": dynamic(
+    () => import("./motion-photo-extractor/workspace"),
+  ),
+  "lrv-to-mp4": dynamic(() => import("./lrv-to-mp4/workspace")),
+  "mp4-repair": dynamic(() => import("./mp4-repair/workspace")),
+  "embroidery-file-converter": dynamic(
+    () => import("./embroidery-file-converter/workspace"),
+  ),
+  "olm-opener": dynamic(() => import("./olm-opener/workspace")),
+  "word-excel-text-recovery": dynamic(
+    () => import("./word-excel-text-recovery/workspace"),
+  ),
+  "xps-to-pdf": dynamic(() => import("./xps-to-pdf/workspace")),
+  "emf-to-png": dynamic(() => import("./emf-to-png/workspace")),
   "qta-to-mp3": dynamic(() => import("./qta-to-mp3/workspace")),
   "dav-to-mp4": dynamic(() => import("./dav-to-mp4/workspace")),
   "p7m-opener": dynamic(() => import("./p7m-opener/workspace")),

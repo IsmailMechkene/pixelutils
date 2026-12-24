@@ -43,6 +43,23 @@ export const toolIconIds = [
   "file-audio",
   "file-badge",
   "cctv",
+  "database",
+  "inbox",
+  "spool",
+  "sigma",
+  "bandage",
+  "circle-play",
+  "package",
+  "printer",
+  "text-cursor-input",
+  "clapperboard",
+  "shapes",
+  "layout-grid",
+  "map-pinned",
+  "sun-medium",
+  "wrench",
+  "file-type",
+  "file-heart",
 ] as const;
 
 export type ToolIconId = (typeof toolIconIds)[number];
@@ -60,6 +77,7 @@ export const categoryIconIds = [
   "file-text",
   "video",
   "mail",
+  "folder-open",
 ] as const;
 
 export type CategoryIconId = (typeof categoryIconIds)[number];

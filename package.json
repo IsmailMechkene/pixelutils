@@ -10,7 +10,8 @@
   },
   "scripts": {
     "prepare:ffmpeg-assets": "node scripts/prepare-ffmpeg-assets.mjs",
-    "prebuild": "npm run prepare:ffmpeg-assets",
+    "prepare:jxr-assets": "node scripts/prepare-jxr-assets.mjs",
+    "prebuild": "npm run prepare:ffmpeg-assets && npm run prepare:jxr-assets",
     "dev": "next dev",
     "build": "next build --webpack",
     "clean:production": "node scripts/clean-production-build.mjs",
@@ -34,11 +35,13 @@
   "dependencies": {
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/ffmpeg": "0.12.15",
+    "@kreijstal/jxrlib-wasm": "1.1.0-build.1",
     "@opennextjs/cloudflare": "^1.20.2",
     "@xmldom/xmldom": "^0.9.10",
     "he": "^1.2.0",
     "lucide-react": "^1.30.0",
     "marked": "^18.0.9",
+    "mdb-reader": "4.0.0",
     "next": "16.3.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "6.1.200",

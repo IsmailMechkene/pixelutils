@@ -118,7 +118,10 @@ function identifyBinary(data: Uint8Array): FileKind | undefined {
   if (hasBytes(data, "\x1aE\xdf\xa3") && isWebm(data)) return webmVideo;
   return (
     identifyDer(data) ??
-    signatures.find(({ magic, offset }) => hasBytes(data, magic, offset))
+    signatures.find(
+      ({ magic, offset, start = "" }) =>
+        hasBytes(data, start) && hasBytes(data, magic, offset),
+    )
   );
 }
 

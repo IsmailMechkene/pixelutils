@@ -65,6 +65,15 @@ export function identifyText(text: string): FileKind {
       { preview: undefined },
     );
   }
+  if (start.startsWith("%FDF-")) {
+    return textKind(
+      "a file with the answers from a PDF form",
+      ["fdf"],
+      "application/vnd.fdf",
+      "It holds only the answers. You also need the PDF form that they belong to.",
+      { toolSlug: "fdf-to-pdf" },
+    );
+  }
   if (/^BEGIN:VCALENDAR/i.test(start)) {
     return textKind(
       "a calendar invitation",
@@ -143,6 +152,15 @@ export function identifyText(text: string): FileKind {
       "text/html",
       "It is often the part of the message that came after an attachment, such as a signature. Be careful with one that asks you to sign in.",
       { preview: "html", risk: "code" },
+    );
+  }
+  if (/^(?:<\?xml[^]*?)?<(?:\w+:)?ClinicalDocument[\s>]/.test(start)) {
+    return textKind(
+      "a health record",
+      ["xml"],
+      "application/xml",
+      "Patient portals create it for other clinics, so it looks like code.",
+      { toolSlug: "medical-record-viewer" },
     );
   }
   if (/^<\?xml|^<[a-z][\w:.-]*(?:\s[^>]*)?>/i.test(start)) {

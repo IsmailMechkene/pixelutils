@@ -20,6 +20,7 @@ export default defineConfig([
     // FFmpeg core and its ESM worker are copied from the pinned package at build
     // time. They are third-party distributable code, not application source.
     "public/wasm/media/ffmpeg/**",
+    "public/wasm/media/jxr/**",
     "node_modules-partial-install*/**",
   ]),
 ]);

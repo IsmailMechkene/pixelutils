@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
         source: "/wasm/media/ffmpeg/:path*",
         headers: ffmpegSecurityHeaders,
       },
+      {
+        source: "/wasm/media/jxr/:path*",
+        headers: ffmpegSecurityHeaders,
+      },
     ];
   },
   async redirects() {
