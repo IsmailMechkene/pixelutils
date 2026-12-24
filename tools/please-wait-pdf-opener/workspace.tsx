@@ -13,7 +13,11 @@ import { ToolNotice } from "@/components/tool-shell/tool-notice";
 import { IconButton } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/file-tools/download";
 import type { FileToolStatus } from "@/lib/file-tools/types";
-import { getPdfReadProblem, type PdfReadProblem } from "@/lib/pdf/errors";
+import {
+  getPdfReadProblem,
+  outdatedBrowserMessage,
+  type PdfReadProblem,
+} from "@/lib/pdf/errors";
 import { getPdfOutputFilename } from "@/lib/pdf/file";
 import { pdfAccept } from "@/lib/pdf/types";
 
@@ -32,6 +36,7 @@ const problems: Record<PdfReadProblem, string> = {
     "This PDF is protected with a password. Only Adobe Reader can open it, or the sender can give you a copy without a password.",
   invalid:
     "This file is not a readable PDF. If you saved it from a web page, download it again: right-click the link and choose Save link as.",
+  outdated: outdatedBrowserMessage,
   unknown:
     "This PDF could not be opened. Try again, or ask the sender for a flattened copy of the form.",
 };

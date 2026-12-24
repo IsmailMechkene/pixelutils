@@ -19,6 +19,7 @@ import { IconButton } from "@/components/ui/button";
 import { Slider } from "@/components/ui/fields";
 import { Select } from "@/components/ui/select";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
+import { OutdatedBrowserError } from "@/lib/pdf/errors";
 import { loadPdfLib } from "@/lib/pdf/pdf-lib-client";
 import { maxPdfFileBytes, pdfAccept } from "@/lib/pdf/types";
 
@@ -63,6 +64,7 @@ const sizeOptions = Object.entries(labelSizes).map(([value, { label }]) => ({
 const percent = (value: number) => Math.round(value * 1000) / 10;
 
 function getProblem(file: File, error: unknown) {
+  if (error instanceof OutdatedBrowserError) return error.message;
   if (error instanceof PdfOpenError) {
     return `${file.name} ${problems[error.problem]}`;
   }

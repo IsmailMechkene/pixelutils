@@ -11,7 +11,11 @@ import { ClearButton } from "@/components/tool-shell/clear-button";
 import { ToolActions } from "@/components/tool-shell/tool-actions";
 import { ToolNotice } from "@/components/tool-shell/tool-notice";
 import type { FileToolStatus } from "@/lib/file-tools/types";
-import { getPdfReadProblem, type PdfReadProblem } from "@/lib/pdf/errors";
+import {
+  getPdfReadProblem,
+  outdatedBrowserMessage,
+  type PdfReadProblem,
+} from "@/lib/pdf/errors";
 import { pdfAccept } from "@/lib/pdf/types";
 
 import {
@@ -26,6 +30,7 @@ const problems: Record<PdfReadProblem, string> = {
     "This PDF is protected with a password. Open it with the password, save a copy without one, and choose that copy.",
   invalid:
     "This file is not a readable PDF. It may be damaged or cut short, so ask the sender for a new copy.",
+  outdated: outdatedBrowserMessage,
   unknown:
     "The files inside this PDF could not be read. Try again, or ask the sender to send them separately.",
 };

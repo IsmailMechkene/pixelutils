@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/fields";
 import { Select } from "@/components/ui/select";
 import type { FileToolResult, FileToolStatus } from "@/lib/file-tools/types";
+import { OutdatedBrowserError } from "@/lib/pdf/errors";
 import { loadPdfLib } from "@/lib/pdf/pdf-lib-client";
 import { maxPdfFileBytes, pdfAccept } from "@/lib/pdf/types";
 import {
@@ -94,6 +95,7 @@ const maxWidthMillimetres = 20_000;
 type Views = Readonly<Record<number, PageView>>;
 
 function getProblem(error: unknown) {
+  if (error instanceof OutdatedBrowserError) return error.message;
   if (error instanceof PdfOpenError) return pdfProblems[error.problem];
   if (error instanceof SourceError) return sourceProblems[error.problem];
   return "This file could not be opened. Try again, or use another browser.";

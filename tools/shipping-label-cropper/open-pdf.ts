@@ -42,9 +42,9 @@ async function rewritePdf(
   try {
     source = await openPdfForDisplay(bytes);
   } catch (error) {
-    throw new PdfOpenError(
-      getPdfReadProblem(error) === "password" ? "password" : "invalid",
-    );
+    const problem = getPdfReadProblem(error);
+    if (problem === "outdated") throw error;
+    throw new PdfOpenError(problem === "password" ? "password" : "invalid");
   }
   try {
     const allowed = await source.getPermissions();
